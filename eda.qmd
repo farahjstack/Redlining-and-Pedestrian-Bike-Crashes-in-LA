@@ -1,0 +1,236 @@
+# Exploratory data analysis for your final project
+
+Your final project is a **_technical blog post_** that uses a statistical model to answer an environmental data science question. The full description and rubric are on the [course website](https://eds-222-stats-f26.github.io/final-project.html).
+
+This exploratory analysis is the first checkpoint for that project. Like all the final project checkpoints, it is ungraded. Its purpose is to get you started early and give you feedback while your ideas are still taking shape. You are not committing to a question or dataset. Plenty of projects change direction after a first look at the data.
+
+Respond to the prompts below in a new Quarto document named `eda.qmd`. Write in full sentences, and include all the code you used to clean and summarize your data.
+
+> [!IMPORTANT]
+> Put the data in your personal folder on Workbench _outside_ of this repo. Large files cannot be pushed to GitHub and this will help avoid those problems.
+
+## 1. Your question
+
+1. What environmental question are you curious about? State it in one sentence.
+
+_Do block groups in historically redlined (HOLC grade D) neighborhoods of Los Angeles have more pedestrian and bicycle crashes per resident today than block groups in grade A neighborhoods?_
+
+2. Why does this question matter, and to whom? Who would make a different decision depending on the answer?
+
+_Redlining shaped where governments and lenders invested, and redlined neighborhoods have since been linked to less greenery, more heat and worse health. If crash burden also follows the 1930s map, city transportation planners, public health departments and street safety advocates would make different decisions about where to put crosswalks, protected bike lanes and traffic calming. Those investments would also address a long-standing equity gap._
+
+3. What do you already know about this topic? Name at least one source (e.g., a paper, report, or news article) that gives context for your question.
+
+_In the 1930s the Home Owners' Loan Corporation (HOLC) rated neighborhoods from A (best) to D (hazardous), and lenders used the ratings to deny home loans in D neighborhoods. A study by Taylor and co-authors analyzed more than 52,000 pedestrian fatalities in 202 US cities from 2010 to 2019 and found that fatality rates rose as HOLC grades worsened. Census tracts graded D had 2.6 times the rate of pedestrian deaths of tracts graded A. My project asks whether a similar pattern holds in Los Angeles for pedestrian and bicycle crashes, using block groups._
+
+_Sources: Taylor et al., summarized at https://publichealthpost.org/health-equity/structural-racism-and-pedestrian-safety/; Nelson et al., Mapping Inequality: Redlining in New Deal America (University of Richmond)._
+
+
+4. What is your **response** variable? What is the main **explanatory** variable you think influences it?
+
+_The response variable is the number of pedestrian and bicycle crashes in a census block group from 2020 to 2025. The main explanatory variable is the block group's HOLC grade (A, B, C or D)._
+
+
+> [!TIP]
+> A good question for this project is specific enough that you can imagine the figure that answers it. "How does climate change affect wildlife?" is too broad. "Has the timing of spring bird migration through California shifted over the past 30 years?" is something you can investigate.
+
+## 2. Your data
+
+1. What dataset(s) will you use to answer your question? Provide the source and a link.
+_Mapping Inequality HOLC maps for Los Angeles (mapping-inequality-los-angeles.json), from the University of Richmond Digital Scholarship Lab: https://dsl.richmond.edu/panorama/redlining/_
+
+_EPA EJScreen 2023 block group data for Los Angeles County (EJSCREEN_2023_BG_StatePct_with_AS_CNMI_GU_VI.gdb). EJScreen is no longer operated by EPA; an unofficial copy is at https://pedp-ejscreen.azurewebsites.net/_
+
+_SWITRS crash reports, 2020 to 2025, hosted on the Transportation Injury Mapping System (TIMS) at UC Berkeley SafeTREC: https://tims.berkeley.edu/_
+
+2. Who collected these data, how, and why? How might the way the data were collected affect what you can learn from them?
+
+_HOLC appraisers drew the maps in the 1930s to rate the risk of mortgage lending, and the Digital Scholarship Lab digitized them. The grades reflect the judgments and racial biases of the people who drew them, and only parts of the city were graded._
+
+_EJScreen was compiled by EPA to support environmental justice decisions, combining modeled pollution estimates with American Community Survey data, so its values are estimates with error._
+
+_SWITRS is built from collision reports filed by law enforcement. Crashes that were never reported are missing, and about 4% of crash records have no usable coordinates. The data also have no counts of how many people walk or bike in each area, so I can estimate crashes per resident but not risk per trip._
+
+
+3. What does one row in your data represent (e.g., one site, one year, one sample)? How many rows are there?
+
+_In the crash file, one row is one crash: 251,100 rows and 80 columns, of which 34,733 involve a pedestrian or bicyclist. The HOLC file has 417 polygons, 416 with a grade (A: 57, B: 121, C: 167, D: 71). EJScreen has one row per block group. My analysis table has one row per block group in Los Angeles County that falls within a HOLC-graded area, with a count of pedestrian and bicycle crashes, its HOLC grade, population and distance to downtown. Fill in the exact number with nrow(bg) after you build the table._
+
+
+4. Download the data and read it into R. Include the code for cleaning your data, or joining it if you have multiple sources.
+
+```{r}
+library(tidyverse)
+library(tmap)
+library(sf)
+library(MASS, exclude = "select")
+
+ejscreen <- st_read(here::here("data", "ejscreen", "EJSCREEN_2023_BG_StatePct_with_AS_CNMI_GU_VI.gdb")) |>
+  filter(CNTY_NAME == "Los Angeles County")
+
+holc <- st_read(here::here("data", "mapping-inequality", "mapping-inequality-los-angeles.json")) |>
+  filter(!is.na(grade)) |>
+  st_transform(st_crs(ejscreen))
+
+crashes <- read_csv(here::here("data", "SWITRS_LA", "Crashes.csv")) |>
+  filter(PEDESTRIAN_ACCIDENT == "Y" | BICYCLE_ACCIDENT == "Y",
+         !is.na(POINT_X), !is.na(POINT_Y),
+         POINT_X != 0, POINT_Y != 0) |>
+  st_as_sf(coords = c("POINT_X", "POINT_Y"), crs = 4326) |>
+  st_transform(st_crs(ejscreen))
+```
+
+```{r}
+# Join ejscreen and HOLC
+ejscreen_holc <- st_join(ejscreen, holc)
+
+# Join crash dataset and HOLC dataset
+joined <- st_join(crashes, holc) 
+    
+# Create table that includes % of Census Block Groups within each HOLC grade
+summary_table <- joined |> 
+    st_drop_geometry() |> 
+    group_by(grade) |> 
+    summarise(areas_per_grade =n()) |> 
+    mutate(percentage = areas_per_grade / sum(areas_per_grade) * 100) |>
+    select(grade, percentage)
+
+summary_table
+```
+
+```{r}
+# Join ejscreen and HOLC
+ejscreen_holc <- st_join(ejscreen, holc)
+grades_crashes <- st_join(ejscreen_holc, crashes)
+```
+
+```{r}
+holc_crashes_la <- grades_crashes |> 
+    select(ID, grade, LOWINCPCT, PEOPCOLORPCT, DISTANCE, COLLISION_SEVERITY, WEATHER_1, BICYCLE_ACCIDENT, PEDESTRIAN_ACCIDENT, PTRAF)
+```
+
+```{r}
+# make new column for crashes
+crashes_yes <- holc_crashes_la |> 
+    mutate(bikes = !is.na(BICYCLE_ACCIDENT), pedestrian = !is.na(PEDESTRIAN_ACCIDENT)) |>
+    mutate(crashes = bikes + pedestrian )
+```
+
+```{r}
+# Subset values of 2 and assign them as 1
+crashes_yes$crashes[crashes_yes$crashes== 2] <- 1
+```
+
+```{r}
+# drop shape column
+holc_bp_crashes <- crashes_yes |>
+    st_drop_geometry() |>
+    drop_na(grade)
+```
+
+## 3. Numerical summaries
+
+1. Summarize your response and explanatory variables numerically (e.g., mean, median, standard deviation, range, counts per category).
+```{r}
+# Summarize crashes
+holc_bp_crashes |> 
+    summarize(
+    mean_count = mean(crashes), # mean = 0.98 (there are alot of yes', which means there are more crashes)
+    median_count = median(crashes), # median = 1
+    sd_count = sd(crashes), # sd = 0.13 (not alot of variation)
+    min_count = min(crashes), # 0
+    max_count = max(crashes) # 1
+    )
+
+
+# Summarize observations by grade
+holc_bp_crashes |> 
+    group_by(grade) |> 
+    summarize(
+        n_observations = n(),
+        mean_count = mean(crashes),
+        .groups = "drop"
+    )
+```
+
+2. How much data is missing? Is the missingness concentrated in particular places, times, or groups? What might cause it?
+
+Data missing:
+_10,890 had missing HOLC values. One potential reason could be that certain census tracts did not have HOLC grade assignments._
+
+3. Are there any values that seem implausible or surprising?
+_No._
+
+## 4. Graphical summaries
+
+1. Visualize the **distribution** of your response variable. Describe its shape (e.g., symmetric, skewed, bounded by zero).
+```{r}
+# Plot histogram of crashes
+ggplot(holc_bp_crashes, aes(x = crashes)) +
+    geom_histogram(binwidth = 1, fill = "steelblue",
+    color = "white") +
+labs(
+    title = "Distribution of Crashes",
+    x = "Crashes",
+    y = "Number of observations",
+    caption = "Distribution of crashes across census tracts") +        
+theme_minimal()      
+```
+_This shows that most of our data has an associated crash. The distribution of crashes is negatively with most observations lying at 1 (1 = yes, crash). Crashes includes either pedestrian or bike crash._
+
+2. Visualize the **relationship** between your response and explanatory variables. Describe what you see. 
+```{r}
+# Plot crashes data over distance
+ggplot(holc_bp_crashes, aes(x = DISTANCE, y = crashes)) +
+    geom_jitter(width = 0.2, height = 0.2, color = "steelblue") + 
+    labs(
+        title = "Observed Crash Counts By Distance",
+        x = "Distance",
+        y = "Crashes",
+        caption = "Individual bike and pedestrian crash counts from 2020-2025") +
+theme_minimal() 
+
+# Plot crashes data by low income and grade
+ggplot(holc_bp_crashes, aes(x = LOWINCPCT, y = crashes)) +
+    geom_jitter(width = 0.2, height = 0.2, color = "steelblue") +
+    labs(
+        title = "Observed Crash Counts By Low Income",
+        x = "Low Income Percent",
+        y = "Crashes",
+        caption = "Individual bike and pedestrian crash counts from 2020-2025") +
+theme_minimal()
+
+ggplot(holc_bp_crashes, aes(x = grade, y = crashes)) +
+    geom_jitter(alpha = 0.6, width = 0.2, height = 0.2, color = "steelblue") +
+    labs(
+        title = "Observed Crash Counts By Grade",
+        x = "Grade",
+        y = "Crashes",
+        caption = "Individual bike and pedestrian crash counts from 2020-2025") +
+theme_minimal()
+
+# Plot crashes data over distance to traffic proximity
+ggplot(holc_bp_crashes, aes(x = PTRAF, y = crashes)) +
+    geom_jitter(width = 0.2, height = 0.2, color = "steelblue") + 
+    labs(
+        title = "Observed Crash Counts By Distance to Traffic Proximity",
+        x = "Traffic Proximity",
+        y = "Crashes",
+        caption = "Individual bike and pedestrian crash counts from 2020-2025") +
+theme_minimal()
+```
+
+3. Make at least one more figure that shows something about your data you think is important (e.g., variation over space or time, differences between groups, a potential confounding variable).
+```{r}
+# Plot crashes data by low income and grade
+ggplot(holc_bp_crashes, aes(x = LOWINCPCT, y = crashes, color = grade)) +
+    geom_jitter(width = 0.2, height = 0.2) +
+    labs(
+        title = "Observed Crash Counts By Low Income & Grade",
+        x = "Low Income Percent",
+        y = "Crashes",
+        caption = "Individual bike and pedestrian crash counts from 2020-2025") +
+theme_minimal()
+```
+
+Every figure should have informative axis labels with units and a caption explaining what it shows.
