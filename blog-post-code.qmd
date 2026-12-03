@@ -1,0 +1,216 @@
+
+## DAG
+```{mermaid}
+%%| label: fig-dag
+%%| fig-cap: "Directed acyclic graph of the theorized causal relationships between HOLC grade and pedestrian and bicycle crashes."
+flowchart LR
+  LOWINC["% low income<br/>(LOWINCPCT)"] --> HOLC["HOLC grade"]
+  LOWINC --> CRASH["Ped/bike crashes"]
+  POC["% people of color<br/>(PEOPCOLORPCT)"] --> HOLC
+  PTRAF["Traffic proximity<br/>(PTRAF)"] --> HOLC
+  PTRAF --> CRASH
+  HOLC --> CRASH
+  CRASH --> DIST["DISTANCE<br/>(recorded on crash report)"]
+```
+
+```{r}
+#| label: setup
+#| code-summary: "Packages and settings"
+
+library(tidyverse)
+library(sf)
+library(here)
+library(knitr)
+
+set.seed(222)
+theme_set(theme_bw(base_size = 12))
+
+# Mapping Inequality colors for the four HOLC grades
+holc_colors <- c(A = "#76a865", B = "#7cb5bd", C = "#e0c000", D = "#d9838d")
+```
+
+```{r}
+bg_crashes <- read_csv("eds-222-hwk3/Redlining-and-Pedestrian-Bike-Crashes-in-LA/output/bg_crashes.csv") |> 
+    mutate(high_crash = as.logical(high_crash)) # create a bernoulli response variable
+```
+
+```{r}
+# Plot histogram of crashes
+ggplot(bg_crashes, aes(x = high_crash)) +
+    geom_bar(binwidth = 1, fill = "steelblue",
+    color = "white") +
+labs(
+    title = "Distribution of Crashes",
+    x = "High Crashes",
+    y = "Number of observations",
+    caption = "Distribution of crashes across census tracts") +        
+theme_minimal()      
+```
+_Did the neighborhood experience more crashes than average (the average crash rate is ~ 4.09)? This shows that most neighborhoods did not experience more crashes than average. Most neighborhoods do not experience more than the average number of crashes (~4). Most experiences less than the avg number of crashes. Crashes includes either pedestrian or bike crash._
+
+```{r}
+# Plot crashes data over distance (from traffic)
+ggplot(bg_crashes, aes(x = log_ptraf, y = high_crash, color = "steelblue")) +
+    geom_point(width = 0.2, height = 0.2) + 
+    labs(
+        title = "Observed Crash Counts By Distance",
+        x = " Log Distance from Traffic",
+        y = "High Crashes",
+        caption = "Bike and pedestrian crashes above average") +
+theme_minimal() 
+
+# Thoughts: The closer log distance from traffic, most neighborhoods experience less than the average number of crashes (closest locations tend not to ve very high crash areas). Could this be because of potentially more infrastructure located in areas closer to freeways to help prevent crashes or accidents?
+
+# Plot crashes data by low income and grade
+ggplot(bg_crashes, aes(x = lowinc_pct, y = high_crash)) +
+    geom_jitter(alpha = 0.6, width = 0.2, height = 0.2, color = "steelblue") +
+    facet_wrap(~grade) +
+    labs(
+        title = "Observed Crash Counts By Low Income",
+        x = "Low Income Percent",
+        y = "High Crashes",
+        caption = "Individual bike and pedestrian crashes above average from 2020-2025") +
+theme_minimal()
+
+# Thoughts: In general, we are seeing less crashes than normal. In grade A, most of the low income percent is below 50%. And in grade D, there's a wider distribution of low income percent, with some data points reaching above 75%. In grade D, about 40% are more likely to see crashes above the average than in grade A. In conclusion, there are crashes more likely to occur above the average in grade D than in grade A. 
+
+ggplot(bg_crashes, aes(x = grade, y = high_crash)) +
+    geom_jitter(alpha = 0.6, width = 0.2, height = 0.2, color = "steelblue") +
+    labs(
+        title = "Observed Crash Counts By Grade",
+        x = "Grade",
+        y = "High Crashes",
+        caption = "Individual bike and pedestrian crashes above average from 2020-2025") +
+theme_minimal()
+```
+
+```{r}
+# Looking at proximity to traffic with grade
+# Less neighborhoods in A, than there are in C and D (C has the most)
+# 
+ggplot(bg_crashes, aes(x = log_ptraf, fill = grade)) +
+    geom_histogram(alpha = 0.6, width = 0.2, height = 0.2) +
+    facet_wrap(~high_crash) +
+    labs(
+        title = "Distance from Traffic by Grade ",
+        x = "Grade",
+        y = " Log Proximity to Traffic",
+        caption = "Individual bike and pedestrian crashes above average from 2020-2025") +
+theme_minimal()
+```
+
+```{r}
+# Plot crashes data by low income and grade
+ggplot(bg_crashes, aes(x = log_ptraf, y = high_crash, color = grade)) +
+    geom_jitter(alpha = 0.6, width = 0.2, height = 0.2) +
+    facet_wrap(~grade) +
+    labs(
+        title = "Observed Crash Counts By Log Traffic Proximity",
+        x = "Log Proximity to Traffic",
+        y = "High Crashes",
+        caption = "Individual bike and pedestrian crashes above average from 2020-2025") +
+theme_minimal()
+
+# Thoughts:
+# Grade D - neighborhoods in grade D have a higher log proximity to traffic and see more high crashes occurring above the average.
+# Grade A - neighborhoods in grade A have a lower log proximity to traffic and see fewer high crashes above the average (compared to Grade D).
+```
+
+# Check to see which model is better to use!
+## Statistical Model - with PTRAF and LOWINCPCT
+$$
+\begin{aligned}
+\text{HighCrash} &\sim \text{Bernoulli}(p) \\
+\text{logit}(p) &= \beta_0 + \beta_1 \text{logPTRAF} + \beta_2 \text{LOWINCPCT}
+\end{aligned}
+$$
+
+```{r}
+withoutgrade_glm <- glm(high_crash~log_ptraf + lowinc_pct, family = binomial(link="logit"), data = bg_crashes)
+summary(withoutgrade_glm)
+```
+
+
+# Statisitical Model - with PTRAF + LOWINCPCT + GRADE
+$$
+\begin{aligned}
+\text{HighCrash} &\sim \text{Bernoulli}(p) \\
+\text{logit}(p) &= \beta_0 + \beta_1 \text{logPTRAF} + \beta_2\text{LOWINCPCT} + \beta_3 \text{GradeB} + \beta_4 \text{GradeC} + \beta_5\text{GradeD}
+\end{aligned}
+$$
+
+```{r}
+withgrade_glm <- glm(high_crash~log_ptraf + lowinc_pct + grade, family = binomial(link="logit"), data = bg_crashes)
+summary(withgrade_glm)
+```
+
+## ANOVA: Compare Simple with Complex Model
+- Does adding low income percent explain more variance or not?
+- Output: f-statistic; we want a p-value to be less than 0.05. That will mean, adding the extra variable explains more variance.
+
+```{r}
+anova_test <- anova(withoutgrade_glm, withgrade_glm)
+anova_test # this gives us an f-statistic of 9.17 and a p-value that is statistically significant (0.27) (so include grade in the model; adding grade explains alot of variance in the data)
+```
+
+# MY ANALYSIS: Use the complex model (with PTRAF, LOWINCPCT and GRADE)!
+$$
+\begin{aligned}
+\text{HighCrash} &\sim \text{Bernoulli}(p) \\
+\text{logit}(p) &= \beta_0 + \beta_1 \text{logPTRAF} + \beta_2\text{LOWINCPCT} + \beta_3 \text{GradeB} + \beta_4 \text{GradeC} + \beta_5\text{GradeD}
+\end{aligned}
+$$
+
+```{r}
+withgrade_glm <- glm(high_crash~log_ptraf + lowinc_pct + grade, family = binomial(link="logit"), data = bg_crashes)
+summary(withgrade_glm)
+```
+
+# Choice - we want to see if GRADE (historically redlined) influences/explains the probabilty of a neighborhoods expereinces the average number of crashes. So, we need to test the grade explanatory variable. So we use ANOVA to see if categorical variable has an impact on our response. Since our response variable is 0s and 1s (False and True), Bernoulli (glm()) would be applied.
+
+# Inference (hypothesis)
+H0: Grade does not explain probabilty/likliehood of experiencing more than average bicycle/pedestrian crashes (B3 = B4 = B5 = 0)
+HA: Grade does explain probability/likelihood of experiencing more than average bicycle/pedestrian crashes (B3 ≠ B4 ≠ B5 ≠ 0)
+
+# Visualize the Alternative Hypothesis (logistic regression with 2 continuous predictors + 1 categorical predictor)
+- pulled from the homework 
+```{r}
+crashes_grid <- expand_grid(
+  log_ptraf = seq(0.2, 10, by = 0.2),
+  grade = c("A", "B", "C", "D"),
+  lowinc_pct = median(bg_crashes$lowinc_pct)
+)
+crashes_grid$p_high_crashes <- predict(
+  withgrade_glm, # the glm
+  newdata = crashes_grid, # the grid
+  type = "response"
+)
+```
+
+```{r}
+ggplot(bg_crashes, aes(x = log_ptraf, y = as.integer(high_crash), color = grade)) +
+  geom_point(
+    position = position_jitter(height = 0.1, width = 0),
+    shape = 21,
+    alpha = 0.5
+  ) +
+  geom_line(
+    aes(y = p_high_crashes),
+    data = crashes_grid,
+    linewidth = 1.5
+  ) +
+  labs(
+    x = "log ptraf",
+    y = "above mean crashes",
+    color = "grade"
+  )
+```
+
+
+
+
+
+# Questions:
+- How should I intepret when I am using log (proximity to traffic PRTAF).
+- Currently, I'm looking at log_ptraf, should I look at percentile for PTRAF?
+
