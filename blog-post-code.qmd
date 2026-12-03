@@ -44,9 +44,10 @@ labs(
     x = "Number of crashes",
     y = "Number of observations",
     caption = "Distribution of crashes across census tracts") +        
-theme_minimal()      
+theme_minimal()
+
+#This is right skewed! In 300 neighborhoods, we see only 1 crash. Most neighborhoods experienced around 2 crashes. We also see one neighborhood experienced 78 crashes. Crashes does not necessarily imply fatalities    
 ```
-_Notes: This is right skewed! In 300 neighborhoods, we see only 1 crash. Most neighborhoods experienced around 2 crashes. We also see one neighborhood experienced 78 crashes. Crashes does not necessarily imply fatalities._
 
 ```{r}
 # Plot crashes over distance (from traffic)
@@ -118,79 +119,32 @@ theme_minimal()
 # Grade A - neighborhoods in grade A have a lower log proximity to traffic and see fewer high crashes than grade D.
 ```
 
-# Check to see which model is better to use!
-## Statistical Model - with PTRAF and LOWINCPCT
-$$
-\begin{aligned}
-\text{HighCrash} &\sim \text{Bernoulli}(p) \\
-\text{logit}(p) &= \beta_0 + \beta_1 \text{logPTRAF} + \beta_2 \text{LOWINCPCT}
-\end{aligned}
-$$
-
+# Regression Model (Poisson)
 ```{r}
-withoutgrade_glm <- glm(high_crash~log_ptraf + lowinc_pct, family = binomial(link="logit"), data = bg_crashes)
-summary(withoutgrade_glm)
-```
-
-
-# Statisitical Model - with PTRAF + LOWINCPCT + GRADE
-$$
-\begin{aligned}
-\text{HighCrash} &\sim \text{Bernoulli}(p) \\
-\text{logit}(p) &= \beta_0 + \beta_1 \text{logPTRAF} + \beta_2\text{LOWINCPCT} + \beta_3 \text{GradeB} + \beta_4 \text{GradeC} + \beta_5\text{GradeD}
-\end{aligned}
-$$
-
-```{r}
-withgrade_glm <- glm(high_crash~log_ptraf + lowinc_pct + grade, family = binomial(link="logit"), data = bg_crashes)
+withgrade_glm <- glm(n_crashes~log_ptraf + lowinc_pct + grade, family = poisson(link="log"), data = bg_crashes)
 summary(withgrade_glm)
 ```
 
-## ANOVA: Compare Simple with Complex Model
-- Does adding low income percent explain more variance or not?
-- Output: f-statistic; we want a p-value to be less than 0.05. That will mean, adding the extra variable explains more variance.
+## Analyze the Poisson Summary Table
+_For every additional 0.125 increase in log proximity to traffic, multiplies the expected count number of crashes by 1.133557, which causes a 13% increase in the number of crashes.
 
-```{r}
-anova_test <- anova(withoutgrade_glm, withgrade_glm)
-anova_test # this gives us an f-statistic of 9.17 and a p-value that is statistically significant (0.27) (so include grade in the model; adding grade explains alot of variance in the data)
-```
-
-# MY ANALYSIS: Use the complex model (with PTRAF, LOWINCPCT and GRADE)!
-$$
-\begin{aligned}
-\text{HighCrash} &\sim \text{Bernoulli}(p) \\
-\text{logit}(p) &= \beta_0 + \beta_1 \text{logPTRAF} + \beta_2\text{LOWINCPCT} + \beta_3 \text{GradeB} + \beta_4 \text{GradeC} + \beta_5\text{GradeD}
-\end{aligned}
-$$
-
-```{r}
-withgrade_glm <- glm(high_crash~log_ptraf + lowinc_pct + grade, family = binomial(link="logit"), data = bg_crashes)
-summary(withgrade_glm)
-```
-
-# Choice - we want to see if GRADE (historically redlined) influences/explains the probabilty of a neighborhoods expereinces the average number of crashes. So, we need to test the grade explanatory variable. So we use ANOVA to see if categorical variable has an impact on our response. Since our response variable is 0s and 1s (False and True), Bernoulli (glm()) would be applied.
-
-# Inference (hypothesis)
-H0: Grade does not explain probabilty/likliehood of experiencing more than average bicycle/pedestrian crashes (B3 = B4 = B5 = 0)
-HA: Grade does explain probability/likelihood of experiencing more than average bicycle/pedestrian crashes (B3 ≠ B4 ≠ B5 ≠ 0)
-
-# Visualize the Alternative Hypothesis (logistic regression with 2 continuous predictors + 1 categorical predictor)
-- pulled from the homework 
+# Create Grid (all possible combinations of ptraf, lowincome, and grade)
 ```{r}
 crashes_grid <- expand_grid(
   log_ptraf = seq(0.2, 10, by = 0.2),
   grade = c("A", "B", "C", "D"),
   lowinc_pct = median(bg_crashes$lowinc_pct)
 )
-crashes_grid$p_high_crashes <- predict(
+crashes_grid$p_high_crashes <- predict( # create new column that is full of predicted values based on all combinations of predictors
   withgrade_glm, # the glm
   newdata = crashes_grid, # the grid
   type = "response"
 )
 ```
 
+# Plot Poisson Model
 ```{r}
-ggplot(bg_crashes, aes(x = log_ptraf, y = as.integer(high_crash), color = grade)) +
+ggplot(bg_crashes, aes(x = log_ptraf, y = as.integer(n_crashes), color = grade)) +
   geom_point(
     position = position_jitter(height = 0.1, width = 0),
     shape = 21,
@@ -203,16 +157,88 @@ ggplot(bg_crashes, aes(x = log_ptraf, y = as.integer(high_crash), color = grade)
   ) +
   labs(
     x = "log ptraf",
-    y = "above mean crashes",
+    y = "number of crashes",
     color = "grade"
   )
 ```
 
+# Plot residuals
+```{r}
+residuals_df <- tibble(
+  predicted = fitted(withgrade_glm),
+  residuals = residuals(withgrade_glm, type = "deviance")
+)
 
+# Plot Residuals
+ggplot(residuals_df, aes(x = predicted, y = residuals)) +
+  geom_point(alpha = 0.6) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
+  geom_smooth(se = FALSE, color = "blue", linewidth = 0.8) +
+  labs(
+    title = "Deviance Residuals v.s Fitted Values",
+    x = "Predicted Values",
+    y = "Deviance Residuals"
+  ) +
+theme_minimal()
 
+# There is an innate difference in Grade A vs Grade D. Spatial temporal autocorrelation can tell us if this difference is statistically significant and influence the response variable.
+# 
+```
 
+# Information Criterion (Simple vs Complex Model)
 
-# Questions:
-- How should I intepret when I am using log (proximity to traffic PRTAF).
-- Currently, I'm looking at log_ptraf, should I look at percentile for PTRAF?
+**Simple Model**
+$$
+\begin{aligned}
+\text{NumberofCrashes} &\sim \text{Poisson}(p) \\
+\text{log}(p) &= \beta_0 + \beta_1 \text{logPTRAF} + \beta_2 \text{LOWINCPCT}
+\end{aligned}
+$$
+```{r}
+withoutgrade_glm <- glm(n_crashes~log_ptraf + lowinc_pct, family = poisson(link="log"), data = bg_crashes)
+summary(withoutgrade_glm)
+```
+
+**Complex Model**
+$$
+\begin{aligned}
+\text{NumberofCrashes} &\sim \text{Poisson}(p) \\
+\text{log}(p) &= \beta_0 + \beta_1 \text{logPTRAF} + \beta_2\text{LOWINCPCT} + \beta_3 \text{GradeB} + \beta_4 \text{GradeC} + \beta_5\text{GradeD}
+\end{aligned}
+$$
+
+```{r}
+withgrade_glm <- glm(n_crashes~log_ptraf + lowinc_pct + grade, family = poisson(link="log"), data = bg_crashes)
+summary(withgrade_glm)
+```
+
+**Information Criterion**
+```{r}
+AIC(withoutgrade_glm, withgrade_glm)
+
+# Interpret AIC
+
+```
+
+$$
+\begin{aligned}
+\text{Number of Crashes} &\sim \text{Poisson}(p) \\
+\text{log}(p) &= \beta_0 + \beta_1 \text{logPTRAF} + \beta_2\text{LOWINCPCT} + \beta_3 \text{GradeB} + \beta_4 \text{GradeC} + \beta_5\text{GradeD}
+\end{aligned}
+$$
+
+```{r}
+withgrade_glm <- glm(n_crashes~log_ptraf + lowinc_pct + grade, family = poisson(link="log"), data = bg_crashes)
+summary(withgrade_glm)
+```
+
+# Choice - we want to see if GRADE (historically redlined) influences/explains the probabilty of a neighborhoods expereinces the average number of crashes. So, we need to test the grade explanatory variable. So we use ANOVA to see if categorical variable has an impact on our response. Since our response variable is 0s and 1s (False and True), Bernoulli (glm()) would be applied.
+
+# Inference (hypothesis)
+H0: Grade does not explain probabilty/likliehood of experiencing more than average bicycle/pedestrian crashes (B3 = B4 = B5 = 0)
+HA: Grade does explain probability/likelihood of experiencing more than average bicycle/pedestrian crashes (B3 ≠ B4 ≠ B5 ≠ 0)
+
+# Visualize the Alternative Hypothesis (logistic regression with 2 continuous predictors + 1 categorical predictor)
+- pulled from the homework 
+
 
