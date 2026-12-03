@@ -36,84 +36,86 @@ bg_crashes <- read_csv("eds-222-hwk3/Redlining-and-Pedestrian-Bike-Crashes-in-LA
 
 ```{r}
 # Plot histogram of crashes
-ggplot(bg_crashes, aes(x = high_crash)) +
+ggplot(bg_crashes, aes(x = n_crashes)) +
     geom_bar(binwidth = 1, fill = "steelblue",
     color = "white") +
 labs(
     title = "Distribution of Crashes",
-    x = "High Crashes",
+    x = "Number of crashes",
     y = "Number of observations",
     caption = "Distribution of crashes across census tracts") +        
 theme_minimal()      
 ```
-_Did the neighborhood experience more crashes than average (the average crash rate is ~ 4.09)? This shows that most neighborhoods did not experience more crashes than average. Most neighborhoods do not experience more than the average number of crashes (~4). Most experiences less than the avg number of crashes. Crashes includes either pedestrian or bike crash._
+_Notes: This is right skewed! In 300 neighborhoods, we see only 1 crash. Most neighborhoods experienced around 2 crashes. We also see one neighborhood experienced 78 crashes. Crashes does not necessarily imply fatalities._
 
 ```{r}
-# Plot crashes data over distance (from traffic)
-ggplot(bg_crashes, aes(x = log_ptraf, y = high_crash, color = "steelblue")) +
+# Plot crashes over distance (from traffic)
+ggplot(bg_crashes, aes(x = log_ptraf, y = n_crashes)) +
     geom_point(width = 0.2, height = 0.2) + 
     labs(
         title = "Observed Crash Counts By Distance",
-        x = " Log Distance from Traffic",
-        y = "High Crashes",
-        caption = "Bike and pedestrian crashes above average") +
+        x = "Log of Proximity to Traffic",
+        y = "Number of Crashes",
+        caption = "Log distance from traffic and number of bike and pedestrian crashes") +
 theme_minimal() 
 
-# Thoughts: The closer log distance from traffic, most neighborhoods experience less than the average number of crashes (closest locations tend not to ve very high crash areas). Could this be because of potentially more infrastructure located in areas closer to freeways to help prevent crashes or accidents?
+# Thoughts: Here we are looking at how the log proximity to traffic affects the number of crashes The higher log proximity to traffic, the greater number of crashes we observe. We see between 0 - 20 crashes in the range of 5.0 to 7.5 log proximity to traffic.
 
-# Plot crashes data by low income and grade
-ggplot(bg_crashes, aes(x = lowinc_pct, y = high_crash)) +
+# Could this be because of potentially more infrastructure located in areas closer to freeways to help prevent crashes or accidents?
+```
+
+```{r}
+ggplot(bg_crashes, aes(x = lowinc_pct, y = n_crashes)) +
     geom_jitter(alpha = 0.6, width = 0.2, height = 0.2, color = "steelblue") +
-    facet_wrap(~grade) +
     labs(
-        title = "Observed Crash Counts By Low Income",
+        title = "Number of Crashes and Low Income Percent, by Grade",
         x = "Low Income Percent",
-        y = "High Crashes",
-        caption = "Individual bike and pedestrian crashes above average from 2020-2025") +
+        y = "Number of Crashes",
+        caption = "Number of Crashes and Low Income Percent") +
 theme_minimal()
 
-# Thoughts: In general, we are seeing less crashes than normal. In grade A, most of the low income percent is below 50%. And in grade D, there's a wider distribution of low income percent, with some data points reaching above 75%. In grade D, about 40% are more likely to see crashes above the average than in grade A. In conclusion, there are crashes more likely to occur above the average in grade D than in grade A. 
+# Thoughts: Here, we are looking at how low income percentage impacts number of crashes across HOLC grades. We're seeing a greater number of crashes occuring in higher low income percent areas of block groups C and D, compared to the number of crashes that occurred in blocks A and B. In general across all HOLC grades, it appears that as we increase low income percentage, the value of number of crashes also increases. The general pattern we observe if All of them show that increasing low income percentage also increases number of crashes.
+```
 
-ggplot(bg_crashes, aes(x = grade, y = high_crash)) +
+```{r}
+ggplot(bg_crashes, aes(x = grade, y = n_crashes)) +
     geom_jitter(alpha = 0.6, width = 0.2, height = 0.2, color = "steelblue") +
     labs(
         title = "Observed Crash Counts By Grade",
         x = "Grade",
-        y = "High Crashes",
+        y = "Number of Crashes",
         caption = "Individual bike and pedestrian crashes above average from 2020-2025") +
 theme_minimal()
 ```
 
 ```{r}
-# Looking at proximity to traffic with grade
-# Less neighborhoods in A, than there are in C and D (C has the most)
-# 
 ggplot(bg_crashes, aes(x = log_ptraf, fill = grade)) +
     geom_histogram(alpha = 0.6, width = 0.2, height = 0.2) +
-    facet_wrap(~high_crash) +
+    facet_wrap(~grade) +
     labs(
         title = "Distance from Traffic by Grade ",
-        x = "Grade",
-        y = " Log Proximity to Traffic",
-        caption = "Individual bike and pedestrian crashes above average from 2020-2025") +
+        x = "Log Proximity to Traffic ",
+        y = "Count (Number of Neighborhoods)",
+        caption = "Individual bike and pedestrian crashes from 2020-2025") +
 theme_minimal()
+# Here, we are looking at how log proximity to traffic is different by each grade. We are seeing Y number of neighborhoods with a X log proxmity to traffic.
 ```
 
 ```{r}
 # Plot crashes data by low income and grade
-ggplot(bg_crashes, aes(x = log_ptraf, y = high_crash, color = grade)) +
+ggplot(bg_crashes, aes(x = log_ptraf, y = n_crashes, color = grade)) +
     geom_jitter(alpha = 0.6, width = 0.2, height = 0.2) +
     facet_wrap(~grade) +
     labs(
         title = "Observed Crash Counts By Log Traffic Proximity",
         x = "Log Proximity to Traffic",
-        y = "High Crashes",
-        caption = "Individual bike and pedestrian crashes above average from 2020-2025") +
+        y = "Number of Crashes",
+        caption = "Individual bike and pedestrian crashes from 2020-2025") +
 theme_minimal()
 
-# Thoughts:
-# Grade D - neighborhoods in grade D have a higher log proximity to traffic and see more high crashes occurring above the average.
-# Grade A - neighborhoods in grade A have a lower log proximity to traffic and see fewer high crashes above the average (compared to Grade D).
+# We are observing all neighborhoods within HOLC grades A, B, C, D. When we see X log proximity to traffic, we see Y number of crashes for a given neighborhood.
+# Grade D - neighborhoods in grade D have a higher log proximity to traffic and see more crashes than grade A
+# Grade A - neighborhoods in grade A have a lower log proximity to traffic and see fewer high crashes than grade D.
 ```
 
 # Check to see which model is better to use!
