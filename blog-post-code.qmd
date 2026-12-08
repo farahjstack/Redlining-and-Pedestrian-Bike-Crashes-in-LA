@@ -212,12 +212,12 @@ withgrade_glm <- glm(n_crashes~log_ptraf + lowinc_pct + grade, family = poisson(
 summary(withgrade_glm)
 ```
 
-**Information Criterion**
+**Akaike Information Criterion (AIC)**
 ```{r}
 AIC(withoutgrade_glm, withgrade_glm)
 
 # Interpret AIC
-
+# lower AIC means model fits better (e.g. withgrade_glm AIC = 22022.50)
 ```
 
 $$
@@ -234,11 +234,51 @@ summary(withgrade_glm)
 
 # Choice - we want to see if GRADE (historically redlined) influences/explains the probabilty of a neighborhoods expereinces the average number of crashes. So, we need to test the grade explanatory variable. So we use ANOVA to see if categorical variable has an impact on our response. Since our response variable is 0s and 1s (False and True), Bernoulli (glm()) would be applied.
 
-# Inference (hypothesis)
-H0: Grade does not explain probabilty/likliehood of experiencing more than average bicycle/pedestrian crashes (B3 = B4 = B5 = 0)
-HA: Grade does explain probability/likelihood of experiencing more than average bicycle/pedestrian crashes (B3 ≠ B4 ≠ B5 ≠ 0)
+# Inference (hypothesis) **change with poisson**
+H0: Grade does not explain count of experiencing more than average bicycle/pedestrian crashes (B3 = B4 = B5 = 0)
+HA: Grade does explain count of experiencing more than average bicycle/pedestrian crashes (B3 ≠ B4 ≠ B5 ≠ 0)
 
-# Visualize the Alternative Hypothesis (logistic regression with 2 continuous predictors + 1 categorical predictor)
-- pulled from the homework 
+# Autocorrelation? IDK
 
+```{r}
+?acf
+acf(crashes_per_month$count_accident)
+```
 
+# Introduction
+
+## What is my question
+
+## Why is it interesting
+
+## How I approached cleaning my data
+
+# Justification for statistical method
+
+## Why I chose this model - why poisson?
+
+## DAG
+
+## Inference - define my H0/HA
+
+# Modeling
+
+## I do the poisson regression
+
+## Analysis/Outcomes
+
+### I discuss the output of the regression model
+
+### I discuss it in context of my question
+
+## AIC results show complex model with grade is better
+
+# Conclusion
+
+## Results (reject or accept null?)
+
+## AIC results show complex model with grade is better
+
+# Limitations
+
+# References
