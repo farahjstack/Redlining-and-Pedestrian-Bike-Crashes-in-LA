@@ -13,74 +13,59 @@ execute:
   message: false
 ---
 
-## Load packages and tools
-```{r}
-#| label: setup
-#| code-summary: "Packages and settings"
-
-library(tidyverse)
-library(sf)
-library(here)
-library(knitr)
-
-set.seed(222)
-theme_set(theme_bw(base_size = 12))
-
-# Mapping Inequality colors for the four HOLC grades
-holc_colors <- c(A = "#76a865", B = "#7cb5bd", C = "#e0c000", D = "#d9838d")
-```
-
 ## Introduction
-When I was a student at the University of Southern California (USC) in Los Angeles, my bike was how I got around. It was also where I learned how little room this city makes for people who aren't in cars. Bike lanes would appear for a few blocks and then vanish into four lanes of fast traffic. I got used to riding in the door zone of parked cars, waiting at intersections designed for drivers, and making choices about my route based on which streets felt safe and survivable, not which were shortest.Many people in Los Angeles who walk and bike, not out of choice but because they don't have a car, aren't.
+As a student at the University of Southern California, I got around Los Angeles by bike, and I learned quickly how little room the city makes for people who are not in cars. Bike lanes appeared for a few blocks and then disappeared into four lanes of fast-moving traffic. I rode in the door zone of parked cars, waited at intersections designed around drivers, and chose routes based on which streets felt survivable rather than which were shortest. I rode by choice. Many Angelenos who walk and bike do not have that choice; they travel on foot or by bike because they do not have access to a car.
 
-Those experiences made me want to understand **who** bears the risk of getting around Los Angeles on foot or by bike, and **why**. The features that make a street safer or more dangerous (how wide it is, how fast drivers go, whether there's a marked crosswalk, a signal, a streetlight or a protected bike lane) aren't distributed at random. They're the result of decades of decisions about where the city invests.
+That experience is the starting point for this analysis. The features that make a street safer or more dangerous, including its width, the speed of its traffic, and the presence of marked crosswalks, signals, streetlights and protected bike lanes, are not distributed at random. They reflect decades of decisions about where public money is spent.
 
-One of the most consequential of those decisions came in the 1930s, when the federal Home Owners' Loan Corporation (HOLC) drew maps grading neighborhoods from A ("Best") to D ("Hazardous"). Grade D neighborhoods, outlined in red, were largely home to Black, Latino, Asian and immigrant residents, and the grades steered mortgage lending and public investment away from them for decades. Researchers have since linked redlined neighborhoods to less tree canopy, hotter summers, more air pollution and worse health.
+One of the most consequential of those decisions came in the 1930s, when the federal Home Owners' Loan Corporation (HOLC) graded urban neighborhoods from A ("Best") to D ("Hazardous"). Grade D neighborhoods, outlined in red, were predominantly home to Black, Latino, Asian and immigrant residents, and the grades steered mortgage lending and public investment away from them for generations. Researchers have since linked historically redlined neighborhoods to less tree canopy, higher summer temperatures, greater air pollution and poorer health outcomes.
 
-In this post, I ask whether that legacy also shows up on the street:
+This post asks whether that legacy is also visible on the street:
 
 > **Are census block groups in historically redlined (HOLC grade D) neighborhoods of Los Angeles more likely to have a high rate of pedestrian and bicycle crashes per resident today than block groups in grade A neighborhoods?**
 
-I come to this question as a data scientist and as an advocate for safer, more accessible streets. If crash burden still follows a map drawn in the 1930s, that's an argument for where Los Angeles should build crosswalks, protected bike lanes and traffic calming first. It's relevant to the LA Department of Transportation (LADOT) and the Bureau of Street Services, which decide where street improvements go, to public health departments, and to community members pushing the city to keep its promises on street safety.
+I approach this question as both a data scientist and an advocate for safer, more accessible streets. If crash burden still tracks a map drawn nearly a century ago, that pattern has direct implications for where Los Angeles should build crosswalks, protected bike lanes and traffic calming first. The findings are relevant to the Los Angeles Department of Transportation (LADOT) and the Bureau of Street Services, which decide where street improvements are made; to public health agencies; and to community members holding the city accountable for its street safety commitments.
 
 ## Background: Redlining and street safety
 
-Nationally, the evidence points in one direction. Taylor et al. (2023) linked every US pedestrian death from 2010 to 2019 to the HOLC grade of the census tract where it happened. After adjusting for present-day sociodemographic factors, grade D tracts had 2.60 times the pedestrian fatality rate of grade A tracts, and the rate rose step by step from A to D. Advocates point out that residents of formerly redlined neighborhoods are more likely to walk, bike or take transit, while living with fewer sidewalks, crosswalks and streetlights (Safe Routes Partnership).
+National evidence points consistently in one direction. Taylor et al. (2023) linked every pedestrian fatality in the United States from 2010 to 2019 to the HOLC grade of the census tract where it occurred. After adjusting for present-day sociodemographic factors, grade D tracts had 2.60 times the pedestrian fatality rate of grade A tracts, and the rate increased steadily from grade A to grade D. Advocacy organizations note that residents of formerly redlined neighborhoods are more likely to walk, bike or ride transit, while also living with fewer sidewalks, crosswalks and streetlights (Safe Routes Partnership).
 
-Taylor et al. studied deaths. Fatal crashes are the most severe outcome, but they are rare. This post looks at the much more common **non-fatal** pedestrian and bicycle crashes in one city, Los Angeles, at a finer scale: the census block group, which typically has 600 to 3,000 residents.
+Fatal crashes are the most severe outcome, but they are also comparatively rare. This analysis extends that work in two ways: it examines the far more common **non-fatal** pedestrian and bicycle crashes, and it does so at a finer geographic scale, the census block group, which typically contains 600 to 3,000 residents.
 
-### Los Angeles has the plans. It hasn't built them.
+### A gap between policy and implementation
 
-Los Angeles doesn't lack street safety policy. It lacks follow-through.
+Los Angeles does not lack street safety policy - it lacks implementation.
 
-- **Vision Zero (2015).** The city committed to eliminating traffic deaths by 2025. Instead, in 2025, 290 people were killed in traffic in the city, including more than 150 pedestrians (LAist, 2026). Pedestrian deaths in 2023 reached 185, the highest count in over a decade (Crosstown LA, 2025). A city-commissioned audit released in April 2025 found that a lack of cohesion across departments, an unbalanced approach and insufficient political will held the program back (LAist, 2025).
+**Vision Zero (2015)** committed the city to eliminating traffic deaths by 2025. Instead, 290 people were killed in traffic in the city in 2025, more than 150 of them pedestrians (LAist, 2026). Pedestrian deaths in 2023 reached 185, the highest total in more than a decade (Crosstown LA, 2025). A city-commissioned audit released in April 2025 attributed the program's shortcomings to poor coordination across departments, an unbalanced approach and insufficient political will (LAist, 2025).
 
-- **Mobility Plan 2035 (2015).** The city's transportation plan envisions about 1,100 miles of bike lanes, roughly 300 of them protected (LAist). A decade later, the city hasn't published clear data on how much has been built, and what has been built is a "piecemeal" set of disconnected lanes rather than the network the plan describes. A 2026 UCLA policy brief found that the city has not delivered protected bike lanes at scale and has struggled to maintain the ones it has (Wilcox, 2026).
+**Mobility Plan 2035 (2015)** calls for roughly 1,100 miles of bike lanes, about 300 of them protected (LAist). A decade later, the city has not published clear data on how much of that network exists, and what has been built is a fragmented set of disconnected segments. A 2026 UCLA policy brief concluded that the city has not delivered protected bike lanes at scale and has struggled to maintain those it has built (Wilcox, 2026).
 
-- **Measure HLA (2024).** Frustrated by slow progress, Los Angeles voters passed the Healthy Streets LA initiative with 65.5% of the vote. It requires the city to build the Mobility Plan's bus, bike and pedestrian improvements whenever it repaves a street (Streetsblog LA, 2024). Two years later, the only street improvement clearly attributable to HLA is a few hundred feet of new bike lanes on Reseda Boulevard in Tarzana, and the fight over implementation has moved to appeals and lawsuits (Streetsblog LA, 2026). City officials have pointed to cost, and some opponents, including the firefighters' union, raised concerns about emergency response times.
+**Measure HLA (2024)**, the Healthy Streets LA initiative, passed with 65.5% of the vote. It requires the city to implement the Mobility Plan's bus, bike and pedestrian improvements whenever it repaves a street (Streetsblog LA, 2024). Two years on, the only improvement clearly attributable to HLA is a few hundred feet of new bike lanes on Reseda Boulevard in Tarzana, and implementation is now being contested through appeals and litigation (Streetsblog LA, 2026). City officials have cited cost, and some opponents, including the firefighters' union, have raised concerns about emergency response times.
 
-None of these policies says where improvements should go *first*. If the neighborhoods that were denied investment in the 1930s are still the most dangerous to walk and bike in today, that gap between policy and pavement falls hardest on the people who have waited the longest.
+None of these policies establishes where improvements should go *first*. If the neighborhoods denied investment in the 1930s remain the most dangerous places to walk and bike today, the gap between policy and implementation falls hardest on the communities that have waited longest.
 
 ## Data
 
-I combine three public datasets:
+This analysis combines three publicly available datasets.
 
-| Dataset | Source | What I use |
-|---|---|---|
-| HOLC grades for Los Angeles | Mapping Inequality, University of Richmond Digital Scholarship Lab (Nelson et al.) | Polygons of the 1930s HOLC grades (A–D) |
-| EJScreen 2023, block groups | US EPA (archived copy: pedp-ejscreen.azurewebsites.net) | Population, % low income (`LOWINCPCT`), traffic proximity (`PTRAF`) |
-| SWITRS crash reports, 2020–2025 | California Highway Patrol via UC Berkeley SafeTREC's TIMS | Location of every reported non-fatal crash involving a pedestrian or bicyclist |
+| Dataset | Source | Variables used |
+|---------|--------|----------------|
+| HOLC grades for Los Angeles | Mapping Inequality, University of Richmond Digital Scholarship Lab (Nelson et al.) | 1930s HOLC grade polygons (A–D) |
+| EJScreen 2023, block groups | US EPA (archived copy: pedp-ejscreen.azurewebsites.net) | Population, percent low income (`LOWINCPCT`), traffic proximity (`PTRAF`) |
+| SWITRS crash reports, 2020–2025 | California Highway Patrol, via UC Berkeley SafeTREC's Transportation Injury Mapping System (TIMS) | Locations of reported non-fatal crashes involving a pedestrian or bicyclist |
 
 A few things about how these data were collected shape what they can tell us:
 
-- **HOLC grades** reflect the judgments and racial biases of 1930s appraisers, and only parts of the city were graded. My analysis only covers block groups inside graded areas.
+- **HOLC grades** reflect the judgments, and the racial biases, of 1930s appraisers, and only parts of the city were graded; the analysis is therefore limited to block groups within graded areas. 
 
-- **EJScreen** combines American Community Survey estimates (2017–2021) with modeled indicators, so its values are estimates with error, and they describe neighborhoods *today*, not in the 1930s.
+- **EJScreen** combines American Community Survey estimates (2017–2021) with modeled indicators, so its values carry measurement error and describe neighborhoods as they are today. Its traffic proximity indicator, `PTRAF`, is the count of vehicles on major roads within 500 meters of a block group, weighted by distance; higher values indicate more traffic, closer to residents. Because `PTRAF` is strongly right-skewed, I use its natural logarithm (`log_ptraf`).
 
-- **SWITRS** is built from police collision reports. Crashes that were never reported are missing, about 4% of records have no usable coordinates, and my extract does not include fatal crashes. SWITRS also has no counts of how many people walk or bike in an area, so I can measure crashes per resident, but not risk per trip.
+- **SWITRS** is compiled from police collision reports. It omits crashes that were never reported, roughly 4% of records lack usable coordinates, and the extract used here excludes fatal crashes. SWITRS also contains no information on how many people walk or bike in an area, so crash rates can be expressed per resident but not per trip.
+
+The analysis dataset contains one row for each of 2,946 block groups. For each block group, I counted pedestrian and bicycle crashes occurring within its boundaries from 2020 to 2025, divided by its population to obtain a crash rate per 1,000 residents (`crash_rate_1k`), and classified it as **high crash** if that rate exceeded the mean across all block groups (approximately 4.09 crashes per 1,000 residents).
 
 # Directed Acyclic Graph (DAG)
-Before fitting a model, I created a DAG showing how I think Low Income Percentage (LOWINCPCT), and Traffic Proximity (PTRAF), HOLC grade and crashes are connected.
+Before fitting a model, I created a directed acyclic graph (DAG) describing the relationships I expect among HOLC grade, income, traffic and crashes.
 
 ```{mermaid}
 %%| label: fig-dag
@@ -95,8 +80,13 @@ flowchart LR
   CRASH --> DIST["DISTANCE<br/>(recorded on crash report)"]
 ```
 
+Income and traffic proximity are **confounders**: each influences both HOLC grade and crash risk. HOLC appraisers graded neighborhoods partly on residents' economic status and on nearby industry and traffic. Those same conditions shape crash risk today, since lower-income residents are more likely to walk and bike out of necessity, and high-volume roads place more vehicles near more people. Both variables are therefore included as controls. Present-day `LOWINCPCT` serves as a proxy for a neighborhood's long-run economic position rather than a direct measure of 1930s conditions.
+
+The share of residents who are people of color influenced HOLC grades directly, but in this framework it affects crashes only through HOLC grade, so adjusting for it is not required to address confounding. 
+
+## Load packages and tools
 ```{r}
-#| label: setup
+#| label: load data
 #| code-summary: "Packages and settings"
 
 library(tidyverse)
@@ -112,23 +102,27 @@ holc_colors <- c(A = "#76a865", B = "#7cb5bd", C = "#e0c000", D = "#d9838d")
 ```
 
 ```{r}
+# Read the block group analysis data
 bg_crashes <- read_csv("output/bg_crashes.csv") |> 
     mutate(high_crash = as.logical(high_crash)) # create a bernoulli response variable
 ```
 
+## Exploratory Data Analysis
+
+# Prevalance of high-crash block groups
 ```{r}
 # Plot histogram of crashes
 ggplot(bg_crashes, aes(x = high_crash)) +
     geom_bar(binwidth = 1, fill = "steelblue",
     color = "white") +
 labs(
-    title = "Distribution of Crashes",
-    x = "High Crashes",
-    y = "Number of observations",
-    caption = "Distribution of crashes across census tracts") +        
+    title = "Distribution of high-crash block groups",
+    x = "High Crash (rate above the mean)",
+    y = "Number of block groups",
+    caption = "Pedestrian and bicycle crashes per 1,000 residents, 2020-2025") +        
 theme_minimal()      
 ```
-_Did the neighborhood experience more crashes than average (the average crash rate is ~ 4.09)? This shows that most neighborhoods did not experience more crashes than average. Most neighborhoods do not experience more than the average number of crashes (~4). Most experiences less than the avg number of crashes. Crashes includes either pedestrian or bike crash._
+_Update: Did the neighborhood experience more crashes than average (the average crash rate is ~ 4.09)? This shows that most neighborhoods did not experience more crashes than average. Most neighborhoods do not experience more than the average number of crashes (~4). Most experiences less than the avg number of crashes. Crashes includes either pedestrian or bike crash._
 
 ```{r}
 # Plot crashes data over distance (from traffic)
@@ -192,14 +186,19 @@ ggplot(bg_crashes, aes(x = log_ptraf, y = high_crash, color = grade)) +
         y = "High Crashes",
         caption = "Individual bike and pedestrian crashes above average from 2020-2025") +
 theme_minimal()
-
-# Thoughts:
-# Grade D - neighborhoods in grade D have a higher log proximity to traffic and see more high crashes occurring above the average.
-# Grade A - neighborhoods in grade A have a lower log proximity to traffic and see fewer high crashes above the average (compared to Grade D).
 ```
 
-# Check to see which model is better to use!
-## Statistical Model - with PTRAF and LOWINCPCT
+_Traffic proximity shows a similar pattern. Block groups with low traffic proximity, located on quieter streets away from major roads, are rarely high crash, while high-crash block groups are concentrated at higher values of `log_ptraf`. Grade D block groups also tend to have higher traffic proximity than grade A block groups, consistent with the long history of routing freeways and truck corridors through redlined neighborhoods. Both income and traffic therefore need to be accounted for before drawing conclusions about HOLC grade._
+
+## Methods
+### Model Specification
+Because the outcome is binary, I model high-crash status as **Bernoulli** random variable using **logistic regression**.
+
+## Inference: Hypotheses
+**H0**: Grade does not explain probabilty/likliehood of experiencing more than average bicycle/pedestrian crashes (B3 = B4 = B5 = 0)
+**HA**: Grade does explain probability/likelihood of experiencing more than average bicycle/pedestrian crashes (B3 ≠ B4 ≠ B5 ≠ 0)
+
+# Model 1: Includes only the counfounders
 $$
 \begin{aligned}
 \text{HighCrash} &\sim \text{Bernoulli}(p) \\
@@ -213,7 +212,7 @@ summary(withoutgrade_glm)
 ```
 
 
-# Statisitical Model - with PTRAF + LOWINCPCT + GRADE
+# Model 2: Adds HOLC Grade
 $$
 \begin{aligned}
 \text{HighCrash} &\sim \text{Bernoulli}(p) \\
@@ -226,16 +225,15 @@ withgrade_glm <- glm(high_crash~log_ptraf + lowinc_pct + grade, family = binomia
 summary(withgrade_glm)
 ```
 
-## ANOVA: Compare Simple with Complex Model
-- Does adding low income percent explain more variance or not?
-- Output: f-statistic; we want a p-value to be less than 0.05. That will mean, adding the extra variable explains more variance.
+Grade A is the reference category. The coefficients $\beta_3$, $\beta_4$ and $\beta_5$ represent the difference in log-odds of being high crash for grades B, C and D, respectively, relative to grade A, holding traffic proximity and income constant. The coefficient $\beta_5$ addresses the research question directly.
 
+## ANOVA Test: Compare Simple with Complex Model
 ```{r}
 anova_test <- anova(withoutgrade_glm, withgrade_glm)
 anova_test # this gives us an f-statistic of 9.17 and a p-value that is statistically significant (0.27) (so include grade in the model; adding grade explains alot of variance in the data)
 ```
 
-# MY ANALYSIS: Use the complex model (with PTRAF, LOWINCPCT and GRADE)!
+# Complex Model
 $$
 \begin{aligned}
 \text{HighCrash} &\sim \text{Bernoulli}(p) \\
@@ -250,9 +248,6 @@ summary(withgrade_glm)
 
 # Choice - we want to see if GRADE (historically redlined) influences/explains the probabilty of a neighborhoods expereinces the average number of crashes. So, we need to test the grade explanatory variable. So we use ANOVA to see if categorical variable has an impact on our response. Since our response variable is 0s and 1s (False and True), Bernoulli (glm()) would be applied.
 
-# Inference (hypothesis)
-H0: Grade does not explain probabilty/likliehood of experiencing more than average bicycle/pedestrian crashes (B3 = B4 = B5 = 0)
-HA: Grade does explain probability/likelihood of experiencing more than average bicycle/pedestrian crashes (B3 ≠ B4 ≠ B5 ≠ 0)
 
 # Visualize the Alternative Hypothesis (logistic regression with 2 continuous predictors + 1 categorical predictor)
 - pulled from the homework 
@@ -287,18 +282,6 @@ ggplot(bg_crashes, aes(x = log_ptraf, y = as.integer(high_crash), color = grade)
     color = "grade"
   )
 ```
-
-## Methods
-
-## Hypotheses
-
-## Results
-
-## Discussion
-
-## What this means for LA Streets
-
-## Conclusion
 
 ## References
 
