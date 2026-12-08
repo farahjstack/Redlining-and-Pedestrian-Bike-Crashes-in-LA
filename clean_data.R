@@ -67,7 +67,14 @@ bg <- bg |>
 dir.create(here("output"), showWarnings = FALSE)
 write_csv(bg, here("output", "bg_crashes.csv"))
 
-
+# Create new data frame for crashes per month
+crashes_per_month <- crashes |> 
+  filter(PEDESTRIAN_ACCIDENT == "Y" | BICYCLE_ACCIDENT == "Y") |> 
+  select(COLLISION_DATE, NUMBER_INJURED) |>
+  mutate(year_month = format(COLLISION_DATE, "%Y-%m")) |>
+  group_by(year_month) |>
+  summarize(count_accident = sum(NUMBER_INJURED)) |>
+  select(-c(geometry))
 
 #I call a block group 'high-crash' if its
 # rate of pedestrian and bicycle crashes per resident (2020–2025
