@@ -31,7 +31,7 @@ holc_colors <- c(A = "#76a865", B = "#7cb5bd", C = "#e0c000", D = "#d9838d")
 
 ```{r}
 bg_crashes <- read_csv("eds-222-hwk3/Redlining-and-Pedestrian-Bike-Crashes-in-LA/output/bg_crashes.csv") |> 
-    mutate(high_crash = as.logical(high_crash)) # create a bernoulli response variable
+    mutate(high_crash = as.logical(high_crash)) # create a poisson response variable
 ```
 
 ```{r}
@@ -196,7 +196,7 @@ $$
 $$
 ```{r}
 withoutgrade_glm <- glm(n_crashes~log_ptraf + lowinc_pct, family = poisson(link="log"), data = bg_crashes)
-summary(withoutgrade_glm)
+  summary(withoutgrade_glm)
 ```
 
 **Complex Model**
@@ -241,7 +241,6 @@ HA: Grade does explain count of experiencing more than average bicycle/pedestria
 # Autocorrelation? IDK
 
 ```{r}
-?acf
 acf(crashes_per_month$count_accident)
 ```
 
