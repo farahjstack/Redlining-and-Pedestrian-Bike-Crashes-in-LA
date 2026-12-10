@@ -505,7 +505,9 @@ I set out to ask whether Los Angeles neighborhoods that were redlined in the 193
 
 ## Results
 
-All three HOLC grade coefficients are statistically significant (p < 0.001), so I **reject** the null hypothesis that HOLC grade does not explain pedestrian and bicycle crash counts once traffic proximity and income are accounted for. Compared with grade A block groups with the same traffic proximity and low-income share, expected crash counts are about 28% higher in grade B, 52% higher in grade C, and 53% higher in grade D. The effect rises from A to B to C and then levels off, so the clearest divide is between the neighborhoods HOLC rated as desirable (A and B) and those it marked as declining or hazardous (C and D).
+All three HOLC grade coefficients are statistically significant (p < 0.001), so I **reject** the null hypothesis that HOLC grade does not explain pedestrian and bicycle crash counts once traffic proximity and income are accounted for.
+
+Compared with grade A block groups with the same traffic proximity and low-income share, expected crash counts are about 30% higher in grade B, 50% higher in grade C, and 50% higher in grade D. The effect rises from A to B to C and then levels off, so the clearest divide is between the neighborhoods HOLC rated as desirable (A and B) and those it marked as declining or hazardous (C and D).
 
 The AIC comparison tells the same story. The model that includes grade has an AIC about 111 points lower than the model without it (22,022.50 vs. 22,133.81), strong evidence that historic grade adds real explanatory power even after penalizing the added complexity.
 
