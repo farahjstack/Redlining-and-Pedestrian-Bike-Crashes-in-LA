@@ -153,8 +153,8 @@ crashes_per_month <- crashes |>
 ```
 
 ```{r}
-#| label: load-data
-#| code-summary: "Load cleaned data"
+#| label: cleaning-script
+#| code-summary: "Data cleaning script"
 
 # here() builds the path from the project root, so this works when running chunks and when rendering
 bg_crashes <- read_csv(here("output", "bg_crashes.csv")) |> 
@@ -445,7 +445,6 @@ The blue smoothed line stays flat and just below zero across the full range of p
 
 ```{r}
 #| label: fig-acf
-#| eval: false
 #| code-summary: "ACF of residuals"
 
 acf(residuals(withgrade_glm))

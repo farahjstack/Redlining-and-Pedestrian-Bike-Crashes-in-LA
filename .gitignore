@@ -49,7 +49,7 @@ po/*~
 # RStudio Connect folder
 rsconnect/
 
-# compiled code 
+# compiled code
 src/*.o
 src/*.so
 src/*.dll
@@ -59,3 +59,6 @@ src/*.dll
 
 # Mac system files
 .DS_Store
+
+/.quarto/
+**/*.quarto_ipynb
