@@ -98,15 +98,27 @@ Farah Stack
 
 ## References
 
-Aaronson, D., Hartley, D., & Mazumder, B. (2021). The effects of the 1930s HOLC "redlining" maps. *American Economic Journal: Economic Policy, 13*(4), 355–392. https://doi.org/10.1257/pol.20190414
+Aaronson, D., Hartley, D., & Mazumder, B. (2021). The effects of the 1930s HOLC "redlining" maps. *American Economic Journal: Economic Policy, 13*(4), 355–392. <https://doi.org/10.1257/pol.20190414>
 
-California Highway Patrol. (n.d.). *Statewide Integrated Traffic Records System (SWITRS)* [Data set]. Accessed via the Transportation Injury Mapping System (TIMS), Safe Transportation Research and Education Center, University of California, Berkeley. https://tims.berkeley.edu/
+Archer, D. N. (2020). "White men's roads through Black men's homes": Advancing racial equity through highway reconstruction. *Vanderbilt Law Review, 73*(5), 1259–1330.
 
-Nelson, R. K., Winling, L., Marciano, R., Connolly, N. D. B., et al. (n.d.). *Mapping inequality: Redlining in New Deal America*. American Panorama, University of Richmond Digital Scholarship Lab. https://dsl.richmond.edu/panorama/redlining/
+California Highway Patrol. (n.d.). *Statewide Integrated Traffic Records System (SWITRS)* [Data set]. Accessed via the Transportation Injury Mapping System (TIMS), Safe Transportation Research and Education Center, University of California, Berkeley. Retrieved November 13, 2026, from <https://tims.berkeley.edu/>
 
-Taylor, N. L., Porter, J. M., Bryan, S., Harmon, K. J., & Sandt, L. S. (2023). Structural racism and pedestrian safety: Measuring the association between historical redlining and contemporary pedestrian fatalities across the United States, 2010–2019. *American Journal of Public Health, 113*(4), 420–428. https://doi.org/10.2105/AJPH.2022.307192
+Estrada, G. (2005). If you build it, they will move: The Los Angeles freeway system and the displacement of Mexican East Los Angeles, 1944–1972. *Southern California Quarterly, 87*(3), 287–315.
 
-U.S. Environmental Protection Agency. (2023). *EJScreen: Environmental justice screening and mapping tool, 2023 block group data (state percentiles)* [Data set].
+Harjai, K. (2026, February 11). Once again, more people were killed in collisions on LA streets than by homicide last year. *LAist*. <https://laist.com/transportation/traffic-collisions-vision-zero>
+
+Linton, J. (2026, March 5). Measure HLA at two years: A timeline of how L.A. City has resisted safer multimodal streets. *Streetsblog Los Angeles*. <https://la.streetsblog.org/2026/03/05/measure-hla-at-two-years-a-timeline-of-how-l-a-city-has-resisted-safer-multimodal-streets>
+
+Meisenhelter, J. (2018, March 27). *How 1930s discrimination shaped inequality in today's cities*. National Community Reinvestment Coalition. <https://ncrc.org/how-1930s-discrimination-shaped-inequality-in-todays-cities/>
+
+Smart Growth America. (2024). *Dangerous by design 2024*. Smart Growth America and National Complete Streets Coalition. <https://smartgrowthamerica.org/dangerous-by-design/>
+
+Taylor, N. L., Porter, J. M., Bryan, S., Harmon, K. J., & Sandt, L. S. (2023). Structural racism and pedestrian safety: Measuring the association between historical redlining and contemporary pedestrian fatalities across the United States, 2010–2019. *American Journal of Public Health, 113*(4), 420–428. <https://doi.org/10.2105/AJPH.2022.307192>
+
+U.S. Environmental Protection Agency. (2023). *EJScreen: Environmental justice screening and mapping tool, 2023 block group data (state percentiles)* [Data set]. Unofficial copy hosted by Public Environmental Data Partners. Retrieved November 20, 2026, from <https://pedp-ejscreen.azurewebsites.net>
+
+Vilchis Zarate, L. (2023). *Union de Vecinos: Challenging the largest displacement in 20th century Boyle Heights* [Master's thesis, University of California, Los Angeles]. eScholarship. <https://escholarship.org/uc/item/8x7808kj>
 
 UCSB Master of Environmental Data Science. *EDS 222: Statistics for Environmental Data Science.* https://eds-222-stats-f26.github.io/
 
