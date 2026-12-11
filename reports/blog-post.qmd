@@ -526,8 +526,6 @@ This matters for Los Angeles, which set out to end traffic deaths by 2025 throug
 
 ## Where I'd go next
 
-## Where I'd go next
-
 - **Infrastructure across HOLC grades.** Freeways and on-ramps, protected versus painted bike lanes, sidewalk gaps, marked crosswalks, street lighting, and speed limits are the likely *mechanisms* connecting redlining to crash risk. Mapping them by grade would help move from "redlined areas have more crashes" to "here's why, and here's what to fix."
 - **Access to different ways of getting around.** Comparing household vehicle ownership with access to bikes, e-bikes, scooters, and bike- and scooter-share across grades would show who is walking and biking because they *have to*.
 - **Weather and climate.** Crash risk also depends on conditions that change over time, such as rain, extreme heat, wildfire smoke, and seasonal daylight. Rain reduces visibility and traction, while extreme heat and poor air quality can impact how and when people walk and bike. SWITRS crash reports record weather and road surface conditions, so a future analysis could test whether crashes increase during these events, and whether those increases are larger in formerly redlined neighborhoods, where less shade and fewer street trees may leave people walking and biking more exposed. As climate change makes extreme heat and other weather events more frequent in Los Angeles, understanding these connections will be important for planning streets that stay safe for everyone.
