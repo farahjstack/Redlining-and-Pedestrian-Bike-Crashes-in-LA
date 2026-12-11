@@ -446,17 +446,20 @@ The blue smoothed line stays flat and just below zero across the full range of p
 ```{r}
 #| label: fig-acf
 #| eval: false
-#| code-summary: "ACF of monthly crash counts"
+#| code-summary: "ACF of residuals"
 
-# ACF of monthly pedestrian and bicycle crash counts (crashes_per_month is created in clean_data.R)
-acf(crashes_per_month$count_accident)
+acf(residuals(withgrade_glm))
 ```
 
-Crashes may also be related over time. Using a data frame of monthly totals of people injured in pedestrian and bicycle crashes (2020–2025), I checked for autocorrelation with an autocorrelation function (ACF) plot (@fig-acf).
+The Poisson model assumes that each block group's crash count is independent of the others. Autocorrelation in the crash counts themselves is common and isn't a problem on its own. What can bias the results is autocorrelation in the model's *residuals*: a pattern in the errors that traffic proximity, income, and grade don't explain.
 
-There is strong autocorrelation at a lag of 1 month (about 0.57): months with many injuries tend to be followed by months with many injuries. There are also smaller spikes around lags of 10 to 12 months, which suggests a seasonal, roughly yearly pattern. This is autocorrelation in the response, which is common and not a problem by itself. Part of it may also reflect the COVID-19 pandemic, when travel dropped sharply in 2020 and recovered gradually.
+My model doesn't have a time dimension, since crashes are summed over 2020–2025 for each block group. So I checked the residuals in the order the block groups appear in the data, which follows their Census IDs. Because Census IDs are nested (county, then tract, then block group), block groups next to each other in the data are usually near each other on the map.
 
-What can bias inference is autocorrelation in the model's residuals, meaning a pattern the predictors don't explain. My model is cross-sectional (crashes are summed over 2020–2025 for each block group), so it doesn't have a time dimension, and I did not test its residuals for autocorrelation. If the residuals are autocorrelated, for example because neighboring block groups share dangerous streets, the standard errors would be too small and the p-values and confidence intervals smaller than they should be. I discuss this in the limitations.
+@fig-acf shows that the residuals **are** autocorrelated. Almost every bar extends above the dashed lines, which mark the range we'd expect if there were no autocorrelation. The strongest correlation is at lag 1 (about 0.23), and it shrinks slowly after that but stays positive across all the lags shown.
+
+In plain terms, block groups that are near each other tend to have similar errors: if the model underestimates crashes in one block group, it often underestimates them in its neighbors too. This likely happens because nearby block groups share the same busy streets and neighborhood conditions, which my model doesn't include.
+
+This matters because the model treats each block group as independent when they aren't. As a result, my standard errors are too small, so my p-values and confidence intervals are smaller than they should be. Along with the overdispersion noted above, this means my results are less certain than the model output suggests. I include this as a limitation below.
 
 ## What the model tells us
 After accounting for how much traffic passes nearby and how many residents are low income, block groups in neighborhoods that HOLC graded C ("definitely declining") or D ("hazardous") in the 1930s are expected to see about 1.5 times as many pedestrian and bicycle crashes as block groups graded A: about 52% more for grade C and 53% more for grade D. Grade B block groups fall in between, with about 28% more. That is the part of the difference that traffic and income alone don't explain.
@@ -469,7 +472,7 @@ What could be behind that gap? This analysis can't say directly, but the history
 
 Through an intersectional lens, the stakes are even more concentrated. Formerly redlined neighborhoods are often home to more people of color and lower-income households, who are less likely to own a car and more likely to rely on walking, biking, scooters, and transit. Elders, people with disabilities, and kids walking to school face the same streets with even less margin for error. The people with the fewest alternatives are often the ones bearing the most risk on the street.
 
-Two cautions apply. First, the model shows substantial overdispersion (the residual deviance is about 4.5 times its degrees of freedom), so the standard errors are likely too small. The *direction* and rough *size* of the grade effects are informative, but the evidence is less precise than the very small p-values suggest. Second, this is an association from observational data, not proof that a 1939 map *caused* a crash today. The DAG lays out the assumptions behind treating it as evidence of an effect, and the limitations below lay out where those assumptions might break.
+Two cautions apply. First, the model's standard errors are likely too small: the data show substantial overdispersion (the residual deviance is about 4.5 times its degrees of freedom), and the residuals are autocorrelated. The *direction* and rough *size* of the grade effects are informative, but the evidence is less precise than the very small p-values suggest. Second, this is an association from observational data, not proof that a 1939 map *caused* a crash today. The DAG lays out the assumptions behind treating it as evidence of an effect, and the limitations below lay out where those assumptions might break.
 
 ## Does grade improve the model? (AIC)
 
@@ -529,30 +532,23 @@ For a city that set out to end traffic deaths by 2025 through Vision Zero, and w
 
 # Limitations
 
-All models are wrong, and this one has some important ways it could be wrong.
-
 **The model**
 
-- **Overdispersion.** A Poisson model assumes the variance of crash counts equals their mean. Crash counts are likely more variable than that, since crashes cluster along a few dangerous corridors. If so, the standard errors are too small and the p-values look more certain than they should. A negative binomial model would relax this assumption.
-- **Autocorrelation.** Monthly crash counts are autocorrelated at lags of 1 and 2 months, and neighboring block groups share streets, so a single dangerous arterial can produce crashes in several adjacent block groups. I did not test the model's residuals for autocorrelation. If they are autocorrelated, the standard errors are biased too small, and the p-values and confidence intervals are smaller than they should be.
+- **Overdispersion.** A Poisson model assumes the variance of crash counts equals their mean. My model's residual deviance is about 4.5 times its degrees of freedom, and the residuals range far beyond what a Poisson model expects (@fig-residuals). Crash counts are much more variable than the model allows, likely because crashes cluster along a few dangerous corridors. As a result, the standard errors are too small and the p-values look more certain than they should. A negative binomial model would relax this assumption.
+- **Autocorrelation.** The model's residuals are autocorrelated (@fig-acf): nearly every lag is above the 95% bounds, with the strongest correlation at lag 1 (about 0.23). Block groups near each other tend to have similar errors, likely because they share the same busy streets and neighborhood conditions, which the model doesn't include. Because the model treats these block groups as independent when they aren't, the standard errors are too small, and the p-values and confidence intervals are smaller than they should be. A spatial model that accounts for neighboring block groups would help address this.
+- **Together, these two problems mean my results are less certain than they look.** The direction and rough size of the grade effects are still informative, but the very small p-values overstate how precise they are.
 - **Counts, not rates.** Block groups differ in how many people live in them and pass through them. Without an exposure term, a block group could have more crashes simply because more people are there.
-- **Confounder or mediator?** If redlining *caused* today's traffic patterns and income levels, controlling for them removes part of the effect I'm trying to measure.
+- **Confounder or mediator?** If redlining *caused* today's traffic patterns and income levels, controlling for them removes part of the effect I'm trying to measure, so my estimates of the grade effects are likely conservative.
 - **Ecological inference.** These are patterns across neighborhoods, not statements about any individual's risk.
 
 **The data, and whose stories it tells**
 
 - **Crashes that never get reported.** SWITRS is built from police reports. Many pedestrian and bike crashes, especially less severe ones, never get reported, and people in over-policed or immigrant communities may have good reasons not to call the police. Crashes are likely *undercounted* in exactly the neighborhoods this post is about.
-
 - **Fatal crashes aren't included** in my crash data, so the most severe outcomes are missing from these counts.
-
 - **Missing locations.** Crashes without usable coordinates were dropped. If location data quality varies across neighborhoods, that introduces bias.
-
 - **Old maps, new boundaries.** HOLC polygons from the 1930s don't line up with today's block groups. Assigning each block group a single grade can misclassify block groups that straddle a boundary, and the HOLC maps only cover part of today's LA County.
-
-- **Residents aren't the only people on the street.** EJScreen describes who *lives* in a block group, but the person hit in a crosswalk might live across town.
-
+- **Residents aren't the only people on the street.** EJScreen describes who *lives* in a block group, but the person hit in a crosswalk might live across town. The block group with the most crashes (78) has a relatively low share of low-income residents, which may reflect a busy area where many of the people walking and biking live elsewhere.
 - **An unusual time period.** 2020–2025 includes the COVID-19 pandemic, which changed how much, when, and how people traveled.
-
 - **The risk of a deficit story.** Data like these can make formerly redlined neighborhoods look defined by harm. They are also places with deep community knowledge about which intersections are dangerous. Community-reported near misses and street audits would add what police reports leave out.
 
 ## References
