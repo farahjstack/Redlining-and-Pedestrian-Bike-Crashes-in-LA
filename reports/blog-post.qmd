@@ -1,5 +1,5 @@
 ---
-title: "Redlined Streets: Do 1930s HOLC Grades Still Shape Who Gets Hit Walking and Biking in Los Angeles?"
+title: "Redlined Streets: Are 1930s HOLC Grades Linked to Pedestrian and Bicycle Crashes in Los Angeles Today?"
 description: "A Poisson regression of 2020–2025 pedestrian and bicycle crashes across Los Angeles block groups, through an environmental justice lens."
 author:
   - name: Farah Stack
@@ -41,7 +41,7 @@ holc_colors <- c(A = "#76a865", B = "#7cb5bd", C = "#e0c000", D = "#d9838d")
 ## The Question
 While I was a student at the University of Southern California in Los Angeles, my main mode of transportation was a bicycle. It did not take me a long time to realize that the city feels very different depending on where you are riding. Some streets have trees, slow traffic, and painted (sometimes even protected) bike lanes. Other streets are six lanes wide with cars going 45 miles per hour. They have no shade, long gaps between crosswalks, and a freeway on-ramp at the end of the block.
 
-This difference is not random, and this post poses the question of how long has this discrepancy has existed:
+This difference is not random, and this post poses the question of how long this discrepancy has existed:
 
 **Do Los Angeles neighborhoods that were redlined in the 1930s experience more pedestrian and bicycle crashes today, even after accounting for traffic and income?**
 
