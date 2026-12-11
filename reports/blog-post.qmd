@@ -513,7 +513,11 @@ These results come with an important caveat. The model is overdispersed: the res
 
 ## What this means
 
-A neighborhood's 1930s HOLC grade helps predict how many pedestrian and bicycle crashes happen there today. Even when two neighborhoods have the same amount of nearby traffic and the same share of low-income residents, the one that HOLC graded C or D is expected to have about 50% more pedestrian and bicycle crashes than the one graded A. This doesn't prove that redlining *causes* crashes. But it fits a long history of disinvestment, freeway construction, and street design that put moving cars through these neighborhoods ahead of the safety of the people living in them.
+## What this means
+
+A neighborhood's 1930s HOLC grade helps predict how many pedestrian and bicycle crashes happen there today. Even when two neighborhoods have the same amount of nearby traffic and the same share of low-income residents, the one that HOLC graded C or D is expected to have more pedestrian and bicycle crashes than the one graded A. This doesn't prove that redlining *causes* crashes. But it fits a long history of disinvestment, freeway construction, and street design that put moving cars through these neighborhoods ahead of the safety of the people living in them.
+
+This matters for Los Angeles, which set out to end traffic deaths by 2025 through Vision Zero and whose voters passed Measure HLA to require safer streets. If crash risk follows historical patterns, then deciding where to invest based only on where crashes are reported today isn't enough, especially since police-reported crash data likely undercount crashes in these same neighborhoods. Safety investments should also prioritize the neighborhoods that were systematically passed over. And the people who live there, who often have the fewest alternatives to walking and biking, should help decide what safer streets look like.
 
 This matters for Los Angeles, which set out to end traffic deaths by 2025 through Vision Zero and whose voters passed Measure HLA to require safer streets. If crash risk follows historical patterns, then deciding where to invest based only on where crashes are reported today isn't enough, especially since police-reported crash data likely undercount crashes in these same neighborhoods. Safety investments should also prioritize the neighborhoods that were systematically passed over. And the people who live there, who often have the fewest alternatives to walking and biking, should help decide what safer streets look like.
 
