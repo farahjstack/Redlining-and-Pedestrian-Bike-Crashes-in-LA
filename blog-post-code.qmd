@@ -32,11 +32,12 @@ holc_colors <- c(A = "#76a865", B = "#7cb5bd", C = "#e0c000", D = "#d9838d")
 
 # Read in clean data frame
 ```{r}
-bg_crashes <- read_csv("eds-222-hwk3/Redlining-and-Pedestrian-Bike-Crashes-in-LA/output/bg_crashes.csv") |> 
-    mutate(high_crash = as.logical(high_crash)) # create a poisson response variable
+bg_crashes <- read_csv(here("output", "bg_crashes.csv")) |> 
+    mutate(high_crash = as.logical(high_crash))
 ```
 
 # Exploratory Analysis
+
 ```{r}
 # Plot histogram of crashes
 ggplot(bg_crashes, aes(x = n_crashes)) +
@@ -48,37 +49,29 @@ labs(
     y = "Number of observations",
     caption = "Distribution of crashes across census tracts") +        
 theme_minimal()
-
-#This is right skewed! In 300 neighborhoods, we see only 1 crash. Most neighborhoods experienced around 2 crashes. We also see one neighborhood experienced 78 crashes. Crashes does not necessarily imply fatalities    
 ```
 
 ```{r}
-# Plot crashes over distance (from traffic)
+# Plot crashes over traffic proximity
 ggplot(bg_crashes, aes(x = log_ptraf, y = n_crashes)) +
-    geom_point(width = 0.2, height = 0.2) + 
+    geom_point(alpha = 0.3) + 
     labs(
-        title = "Observed Crash Counts By Distance",
+        title = "Observed Crash Counts By Traffic Proximity",
         x = "Log of Proximity to Traffic",
         y = "Number of Crashes",
-        caption = "Log distance from traffic and number of bike and pedestrian crashes") +
+        caption = "Log traffic proximity and number of bike and pedestrian crashes, 2020-2025") +
 theme_minimal() 
-
-# Thoughts: Here we are looking at how the log proximity to traffic affects the number of crashes The higher log proximity to traffic, the greater number of crashes we observe. We see between 0 - 20 crashes in the range of 5.0 to 7.5 log proximity to traffic.
-
-# Could this be because of potentially more infrastructure located in areas closer to freeways to help prevent crashes or accidents?
 ```
 
 ```{r}
 ggplot(bg_crashes, aes(x = lowinc_pct, y = n_crashes)) +
     geom_jitter(alpha = 0.6, width = 0.2, height = 0.2, color = "steelblue") +
     labs(
-        title = "Number of Crashes and Low Income Percent, by Grade",
+        title = "Number of Crashes and Low Income Percent",
         x = "Low Income Percent",
         y = "Number of Crashes",
-        caption = "Number of Crashes and Low Income Percent") +
+        caption = "Pedestrian and bicycle crashes per block group, 2020-2025") +
 theme_minimal()
-
-# Thoughts: Here, we are looking at how low income percentage impacts number of crashes across HOLC grades. We're seeing a greater number of crashes occuring in higher low income percent areas of block groups C and D, compared to the number of crashes that occurred in blocks A and B. In general across all HOLC grades, it appears that as we increase low income percentage, the value of number of crashes also increases. The general pattern we observe if All of them show that increasing low income percentage also increases number of crashes.
 ```
 
 ```{r}
@@ -88,7 +81,7 @@ ggplot(bg_crashes, aes(x = grade, y = n_crashes)) +
         title = "Observed Crash Counts By Grade",
         x = "Grade",
         y = "Number of Crashes",
-        caption = "Individual bike and pedestrian crashes above average from 2020-2025") +
+        caption = "Individual bike and pedestrian crashes per block group, 2020-2025") +
 theme_minimal()
 ```
 
@@ -97,16 +90,15 @@ ggplot(bg_crashes, aes(x = log_ptraf, fill = grade)) +
     geom_histogram(alpha = 0.6, width = 0.2, height = 0.2) +
     facet_wrap(~grade) +
     labs(
-        title = "Distance from Traffic by Grade ",
+        title = "Traffic Proximity by Grade",
         x = "Log Proximity to Traffic ",
-        y = "Count (Number of Neighborhoods)",
-        caption = "Individual bike and pedestrian crashes from 2020-2025") +
+        y = "Count (Number of Block Groups)",
+        caption = "Distribution of EJScreen traffic proximity across graded block groups") +
 theme_minimal()
-# Here, we are looking at how log proximity to traffic is different by each grade. We are seeing Y number of neighborhoods with a X log proxmity to traffic.
 ```
 
 ```{r}
-# Plot crashes data by low income and grade
+# Plot crash counts by traffic proximity and grade
 ggplot(bg_crashes, aes(x = log_ptraf, y = n_crashes, color = grade)) +
     geom_jitter(alpha = 0.6, width = 0.2, height = 0.2) +
     facet_wrap(~grade) +
@@ -114,22 +106,104 @@ ggplot(bg_crashes, aes(x = log_ptraf, y = n_crashes, color = grade)) +
         title = "Observed Crash Counts By Log Traffic Proximity",
         x = "Log Proximity to Traffic",
         y = "Number of Crashes",
-        caption = "Individual bike and pedestrian crashes from 2020-2025") +
+        caption = "Pedestrian and bicycle crashes per block group, 2020-2025") +
 theme_minimal()
 
-# We are observing all neighborhoods within HOLC grades A, B, C, D. When we see X log proximity to traffic, we see Y number of crashes for a given neighborhood.
-# Grade D - neighborhoods in grade D have a higher log proximity to traffic and see more crashes than grade A
-# Grade A - neighborhoods in grade A have a lower log proximity to traffic and see fewer high crashes than grade D.
+# Grade D: higher traffic proximity and more crashes than grade A.
+# Grade A: lower traffic proximity and fewer crashes than grade D.
 ```
 
-# Regression Model (Poisson)
+## Model
+**Simple Model**
+$$
+\begin{aligned}
+\text{Crashes} &\sim \text{Poisson}(p) \\
+\log(p) &= \beta_0 + \beta_1\,\text{logPTRAF} + \beta_2\,\text{LOWINCPCT}
+\end{aligned}
+$$
+**Complex Model**
+$$
+\begin{aligned}
+\text{Crashes} &\sim \text{Poisson}(p) \\
+\log(p) &= \beta_0 + \beta_1\,\text{logPTRAF} + \beta_2\,\text{LOWINCPCT} + \beta_3\,\text{GradeB} + \beta_4\,\text{GradeC} + \beta_5\,\text{GradeD}
+\end{aligned}
+$$
+
+## Hypotheses
+$$
+H_0: \beta_3 = \beta_4 = \beta_5 = 0 \qquad H_A: \text{at least one of } \beta_3, \beta_4, \beta_5 \neq 0
+$$
+
+## Poisson Model
 ```{r}
 withgrade_glm <- glm(n_crashes~log_ptraf + lowinc_pct + grade, family = poisson(link="log"), data = bg_crashes)
 summary(withgrade_glm)
 ```
 
-## Analyze the Poisson Summary Table
+## Analysis - Poisson Summary Table
 _For every additional 0.125 increase in log proximity to traffic, multiplies the expected count number of crashes by 1.133557, which causes a 13% increase in the number of crashes.
+
+## Visualize Poisson
+```{r}
+# Grid of all combinations of traffic proximity and grade, with low income held at its median
+crashes_grid <- expand_grid(
+  log_ptraf = seq(0.2, 10, by = 0.2),
+  grade = c("A", "B", "C", "D"),
+  lowinc_pct = median(bg_crashes$lowinc_pct)
+)
+crashes_grid$p_high_crashes <- predict( # new column of predicted values for every combination of predictors
+  withgrade_glm, # the glm
+  newdata = crashes_grid, # the grid
+  type = "response" # returns the expected crash COUNT (not a probability, despite the column name)
+)
+```
+
+```{r}
+ggplot(bg_crashes, aes(x = log_ptraf, y = as.integer(n_crashes), color = grade)) +
+  geom_point(
+    position = position_jitter(height = 0.1, width = 0),
+    shape = 21,
+    alpha = 0.5
+  ) +
+  geom_line(
+    aes(y = p_high_crashes),
+    data = crashes_grid,
+    linewidth = 1.5
+  ) +
+  labs(
+    x = "log ptraf",
+    y = "number of crashes",
+    color = "grade"
+  )
+```
+
+## Check Fit
+```{r}
+residuals_df <- tibble(
+  predicted = fitted(withgrade_glm),
+  residuals = residuals(withgrade_glm, type = "deviance")
+)
+
+# Plot Residuals
+ggplot(residuals_df, aes(x = predicted, y = residuals)) +
+  geom_point(alpha = 0.6) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
+  geom_smooth(se = FALSE, color = "blue", linewidth = 0.8) +
+  labs(
+    title = "Deviance Residuals v.s Fitted Values",
+    x = "Predicted Values",
+    y = "Deviance Residuals"
+  ) +
+theme_minimal()
+
+# If the model fits well, residuals scatter evenly around 0 with no pattern.
+# A spread that widens as fitted values increase suggests more variation than a Poisson model expects.
+```
+
+## Autocorrelation
+```{r}
+acf(residuals(withgrade_glm))
+```
 
 # Create Grid (all possible combinations of ptraf, lowincome, and grade)
 ```{r}
@@ -240,48 +314,7 @@ summary(withgrade_glm)
 
 - **Alternative hypothesis (HA):** Even after accounting for traffic proximity and income, HOLC grade does explain the number of crashes; expected crash counts differ for at least one grade compared to grade A.
 
-# Autocorrelation? 
-
+# Autocorrelation
 ```{r}
 acf(residuals(withgrade_glm))
 ```
-
-**Blog Post Structure**
-
-# Introduction
-
-## What is my question
-
-## Why is it interesting
-
-## How I approached cleaning my data
-
-# Justification for statistical method
-
-## Why I chose this model - why poisson?
-
-## DAG
-
-## Inference - define my H0/HA
-
-# Modeling
-
-## I do the poisson regression
-
-## Analysis/Outcomes
-
-### I discuss the output of the regression model
-
-### I discuss it in context of my question
-
-## AIC results show complex model with grade is better
-
-# Conclusion
-
-## Results (reject or accept null?)
-
-## AIC results show complex model with grade is better
-
-# Limitations
-
-# References

@@ -49,11 +49,11 @@ To answer this, I model the number of pedestrian- and bicycle-involved crashes f
 
 ## Why this matters
 
-In the 1930s, the federal Home Owners' Loan Corporation (HOLC) drew "residential security" maps for more than 200 American cities, grading neighborhoods from A ("best") to D ("hazardous"). The Los Angeles map dates to 1939. The grades reflected the race, ethnicity, and immigrant status of the people who lived there, and the lowest-graded neighborhoods, outlined in red, were treated as too risky for lending (Nelson et al., n.d.). Economists comparing neighborhoods on either side of HOLC boundaries have found that the maps had lasting effects: lower-graded areas saw reduced homeownership, lower home values and rents, and more racial segregation in the decades that followed, driven by reduced access to credit and the disinvestment that came with it (Aaronson et al., 2021).
+Between 1935 and 1939, the federal Home Owners' Loan Corporation (HOLC) surveyed neighborhoods in 239 American cities and graded them on a four-level scale, from green "A" to red "D," labeled "hazardous" (Meisenhelter, 2018; Estrada, 2005). The racial and ethnic makeup of each neighborhood's residents was a primary factor in its grade, and in the lowest-graded neighborhoods, outlined in red, credit became either unavailable or very expensive (Meisenhelter, 2018). In Los Angeles, Eastside communities such as East Los Angeles were rated "hazardous" (Estrada, 2005). Economists comparing neighborhoods on either side of HOLC boundaries have found that the maps had lasting effects: lower-graded areas saw reduced homeownership, lower home values and rents, and more racial segregation in the decades that followed, driven by reduced access to credit and the disinvestment that came with it (Aaronson et al., 2021).
 
 Redlining is usually discussed as a housing and wealth story, but it is also a story about the **built environment**. After World War II, highway planners across the country routed new freeways through Black and brown neighborhoods, sometimes deliberately, using them to clear "blighted" areas and to wall off communities of color from white ones (Archer, 2020). Los Angeles is a textbook example. Between 1944 and 1972, five freeways were cut through Boyle Heights, leading to mass displacement (Vilchis Zarate, 2023). Historian Gilbert Estrada traces the concentration of freeways on the Eastside in part to political exclusion: Mexican Americans were badly underrepresented in postwar Los Angeles government, leaving them little power to shape where freeways went (Estrada, 2005). What remained were streets designed to move cars *through* a neighborhood rather than serve the people living *in* it, and street design decides how safe it is to cross the street, wait for a bus, or ride a bike to work.
 
-That makes traffic safety an **environmental justice** issue. Nationally, pedestrian deaths rose 75% between 2010 and 2022, and Black and Native Americans, older adults, and people walking in low-income neighborhoods die at disproportionately high rates (Smart Growth America, 2024). Those risks overlap, which is why an **intersectional** lens matters: an older adult crossing a wide arterial to reach a bus stop, a delivery worker on an e-bike, and a kid walking to school all experience the same street differently. The people most exposed to dangerous streets are often the people with the fewest alternatives, who walk, bike, scoot, or ride transit because they don't own a car, not because they choose to.
+That makes traffic safety an **environmental justice** issue. Nationally, pedestrian deaths rose 72% between 2009 and 2024, and Black and Native Americans, older adults, and people walking in low-income neighborhoods die at disproportionately high rates (Smart Growth America, 2024). Those risks overlap, which is why an **intersectional** lens matters: an older adult crossing a wide arterial to reach a bus stop, a delivery worker on an e-bike, and a kid walking to school all experience the same street differently. The people most exposed to dangerous streets are often the people with the fewest alternatives, who walk, bike, scoot, or ride transit because they don't own a car, not because they choose to.
 
 Researchers have already connected these threads at a national scale. Analyzing every U.S. pedestrian death from 2010 to 2019, Taylor et al. (2023) found that census tracts graded D had 2.60 times the rate of pedestrian fatalities of tracts graded A, with risk increasing step by step from A to D. My analysis asks a related question at a finer scale: whether the same pattern shows up in *non-fatal* pedestrian and bicycle crashes across Los Angeles block groups, which happen far more often and shape how safe people feel moving through their neighborhoods every day.
 
@@ -200,7 +200,6 @@ theme_minimal()
 ```{r}
 #| label: fig-crash-lowinc
 #| fig-cap: "Crash counts versus percent low-income residents."
-
 ggplot(bg_crashes, aes(x = lowinc_pct, y = n_crashes)) +
     geom_jitter(alpha = 0.6, width = 0.2, height = 0.2, color = "steelblue") +
     labs(
@@ -553,21 +552,21 @@ For a city that set out to end traffic deaths by 2025 through Vision Zero, and w
 
 - Archer, D. N. (2020). "White men's roads through Black men's homes": Advancing racial equity through highway reconstruction. *Vanderbilt Law Review, 73*(5), 1259–1330.
 
-- California Highway Patrol. (n.d.). *Statewide Integrated Traffic Records System (SWITRS)* [Data set]. Accessed via the Transportation Injury Mapping System (TIMS), Safe Transportation Research and Education Center, University of California, Berkeley. Retrieved [TODO: access date], from <https://tims.berkeley.edu/>
+- California Highway Patrol. (n.d.). *Statewide Integrated Traffic Records System (SWITRS)* [Data set]. Accessed via the Transportation Injury Mapping System (TIMS), Safe Transportation Research and Education Center, University of California, Berkeley. Retrieved November 13, 2026, from <https://tims.berkeley.edu/>
 
-- Estrada, G. (2005). If you build it, they will move: The Los Angeles freeway system and the displacement of Mexican East Los Angeles, 1944–1972. *Southern California Quarterly, 87*(3), 287–315. [TODO: verify volume and pages]
+- Estrada, G. (2005). If you build it, they will move: The Los Angeles freeway system and the displacement of Mexican East Los Angeles, 1944–1972. *Southern California Quarterly, 87*(3), 287–315.
 
 - Harjai, K. (2026, February 11). Once again, more people were killed in collisions on LA streets than by homicide last year. *LAist*. <https://laist.com/transportation/traffic-collisions-vision-zero>
 
 - Linton, J. (2026, March 5). Measure HLA at two years: A timeline of how L.A. City has resisted safer multimodal streets. *Streetsblog Los Angeles*. <https://la.streetsblog.org/2026/03/05/measure-hla-at-two-years-a-timeline-of-how-l-a-city-has-resisted-safer-multimodal-streets>
 
-- Nelson, R. K., Winling, L., Marciano, R., Connolly, N. D. B., et al. (n.d.). *Mapping inequality: Redlining in New Deal America*. American Panorama, University of Richmond Digital Scholarship Lab. Retrieved December 2026, from <https://dsl.richmond.edu/panorama/redlining/>
+- Meisenhelter, J. (2018, March 27). *How 1930s discrimination shaped inequality in today's cities*. National Community Reinvestment Coalition. <https://ncrc.org/how-1930s-discrimination-shaped-inequality-in-todays-cities/>
 
 - Smart Growth America. (2024). *Dangerous by design 2024*. Smart Growth America and National Complete Streets Coalition. <https://smartgrowthamerica.org/dangerous-by-design/>
 
 - Taylor, N. L., Porter, J. M., Bryan, S., Harmon, K. J., & Sandt, L. S. (2023). Structural racism and pedestrian safety: Measuring the association between historical redlining and contemporary pedestrian fatalities across the United States, 2010–2019. *American Journal of Public Health, 113*(4), 420–428. <https://doi.org/10.2105/AJPH.2022.307192>
 
-- U.S. Environmental Protection Agency. (2023). *EJScreen: Environmental justice screening and mapping tool, 2023 block group data (state percentiles)* [Data set]. [TODO: add the URL or archive you downloaded from and your access date]
+- U.S. Environmental Protection Agency. (2023). *EJScreen: Environmental justice screening and mapping tool, 2023 block group data (state percentiles)* [Data set]. Unofficial copy hosted by Public Environmental Data Partners. Retrieved November 20, 2026, from <https://pedp-ejscreen.azurewebsites.net>
 
 - Vilchis Zarate, L. (2023). *Union de Vecinos: Challenging the largest displacement in 20th century Boyle Heights* [Master's thesis, University of California, Los Angeles]. eScholarship. <https://escholarship.org/uc/item/8x7808kj>
 

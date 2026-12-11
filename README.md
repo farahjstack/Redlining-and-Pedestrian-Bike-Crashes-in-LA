@@ -23,13 +23,28 @@ The goal of this analysis is to explore how decisions embedded in 1930s redlinin
 The raw data are not stored in this repository. Download each dataset from the sources below and place the files in a `data/` directory with the following structure:
 
 ```
-data/
-├── ejscreen/
-│   └── EJSCREEN_2023_BG_StatePct_with_AS_CNMI_GU_VI.gdb
-├── mapping-inequality/
-│   └── mapping-inequality-los-angeles.json
-└── SWITRS_LA/
-    └── Crashes.csv
+.
+├── README.md
+├── _quarto.yml                  # renders the blog post into docs/
+├── .gitignore                   # keeps data/ and .quarto/ out of Git
+├── blog-post-code.qmd           # code-only version of the blog post
+├── eda.qmd                      # exploratory data analysis
+├── R/
+│   └── clean_data.R             # cleans raw data and saves output/bg_crashes.csv
+├── reports/
+│   └── blog-post.qmd            # the blog post
+├── output/
+│   └── bg_crashes.csv           # cleaned block-group table
+├── docs/                        # rendered blog post, published with GitHub Pages
+│   ├── .nojekyll
+│   └── reports/                 # rendered blog-post.html and supporting files
+└── data/                        # raw data (not tracked by Git; see Data section)
+    ├── ejscreen/
+    │   └── EJSCREEN_2023_BG_StatePct_with_AS_CNMI_GU_VI.gdb
+    ├── mapping-inequality/
+    │   └── mapping-inequality-los-angeles.json
+    └── SWITRS_LA/
+        └── Crashes.csv
 ```
 
 ### Sources
