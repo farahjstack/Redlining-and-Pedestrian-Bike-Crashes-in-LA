@@ -43,9 +43,6 @@ vignettes/*.pdf
 .Renviron
 .env
 
-# pkgdown site
-docs/
-
 # translation temp files
 po/*~
 
@@ -56,3 +53,9 @@ rsconnect/
 src/*.o
 src/*.so
 src/*.dll
+
+# Quarto cache
+.quarto/
+
+# Mac system files
+.DS_Store

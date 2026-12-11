@@ -493,9 +493,6 @@ The **Akaike Information Criterion (AIC)** balances how well a model fits agains
 #| code-summary: "Compare models with AIC"
 
 AIC(withoutgrade_glm, withgrade_glm)
-
-# Interpret AIC
-# Lower AIC = better balance of fit and simplicity
 ```
 
 The model with grade has an AIC of 22,022.50, compared with 22,133.81 for the model without grade, a difference of about 111 points. Adding grade uses three more parameters (one each for grades B, C, and D), and AIC penalizes that extra complexity, yet the model with grade still comes out far ahead. As a rule of thumb, a difference of more than 10 points is considered strong support for the lower-AIC model, so this is a large improvement. Knowing a neighborhood's 1930s HOLC grade improves our ability to explain where pedestrian and bicycle crashes happen today, beyond what traffic proximity and income already tell us.

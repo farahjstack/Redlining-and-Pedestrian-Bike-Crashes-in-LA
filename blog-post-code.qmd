@@ -13,6 +13,7 @@ flowchart LR
   CRASH --> DIST["DISTANCE<br/>(recorded on crash report)"]
 ```
 
+# Load in Packages
 ```{r}
 #| label: setup
 #| code-summary: "Packages and settings"
@@ -29,11 +30,13 @@ theme_set(theme_bw(base_size = 12))
 holc_colors <- c(A = "#76a865", B = "#7cb5bd", C = "#e0c000", D = "#d9838d")
 ```
 
+# Read in clean data frame
 ```{r}
 bg_crashes <- read_csv("eds-222-hwk3/Redlining-and-Pedestrian-Bike-Crashes-in-LA/output/bg_crashes.csv") |> 
     mutate(high_crash = as.logical(high_crash)) # create a poisson response variable
 ```
 
+# Exploratory Analysis
 ```{r}
 # Plot histogram of crashes
 ggplot(bg_crashes, aes(x = n_crashes)) +
@@ -232,17 +235,18 @@ withgrade_glm <- glm(n_crashes~log_ptraf + lowinc_pct + grade, family = poisson(
 summary(withgrade_glm)
 ```
 
-# Choice - we want to see if GRADE (historically redlined) influences/explains the probabilty of a neighborhoods expereinces the average number of crashes. So, we need to test the grade explanatory variable. So we use ANOVA to see if categorical variable has an impact on our response. Since our response variable is 0s and 1s (False and True), Bernoulli (glm()) would be applied.
+# Inference (hypothesis) 
+- **Null hypothesis (H0):** Once traffic proximity and income are accounted for, HOLC grade does not explain the number of pedestrian and bicycle crashes in a block group.
 
-# Inference (hypothesis) **change with poisson**
-H0: Grade does not explain count of experiencing more than average bicycle/pedestrian crashes (B3 = B4 = B5 = 0)
-HA: Grade does explain count of experiencing more than average bicycle/pedestrian crashes (B3 ≠ B4 ≠ B5 ≠ 0)
+- **Alternative hypothesis (HA):** Even after accounting for traffic proximity and income, HOLC grade does explain the number of crashes; expected crash counts differ for at least one grade compared to grade A.
 
-# Autocorrelation? IDK
+# Autocorrelation? 
 
 ```{r}
-acf(crashes_per_month$count_accident)
+acf(residuals(withgrade_glm))
 ```
+
+**Blog Post Structure**
 
 # Introduction
 
