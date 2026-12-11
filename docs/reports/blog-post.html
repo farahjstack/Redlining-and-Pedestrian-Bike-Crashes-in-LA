@@ -126,6 +126,7 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#the-question" id="toc-the-question" class="nav-link" data-scroll-target="#the-question">The Question</a></li>
   <li><a href="#why-this-matters" id="toc-why-this-matters" class="nav-link" data-scroll-target="#why-this-matters">Why this matters</a></li>
+  <li><a href="#a-note-on-the-data-and-my-position" id="toc-a-note-on-the-data-and-my-position" class="nav-link" data-scroll-target="#a-note-on-the-data-and-my-position">A note on the data and my position</a></li>
   <li><a href="#the-data-and-how-i-cleaned-it" id="toc-the-data-and-how-i-cleaned-it" class="nav-link" data-scroll-target="#the-data-and-how-i-cleaned-it">The data and how I cleaned it</a></li>
   <li><a href="#a-first-look-at-the-data" id="toc-a-first-look-at-the-data" class="nav-link" data-scroll-target="#a-first-look-at-the-data">A first look at the data</a></li>
   </ul></li>
@@ -139,20 +140,20 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#fitting-the-poisson-regression" id="toc-fitting-the-poisson-regression" class="nav-link" data-scroll-target="#fitting-the-poisson-regression">Fitting the Poisson regression</a>
   <ul class="collapse">
+  <li><a href="#does-grade-improve-the-model-aic" id="toc-does-grade-improve-the-model-aic" class="nav-link" data-scroll-target="#does-grade-improve-the-model-aic">Does grade improve the model? (AIC)</a></li>
   <li><a href="#reading-the-summary-table" id="toc-reading-the-summary-table" class="nav-link" data-scroll-target="#reading-the-summary-table">Reading the summary table</a></li>
   <li><a href="#visualizing-the-model" id="toc-visualizing-the-model" class="nav-link" data-scroll-target="#visualizing-the-model">Visualizing the model</a></li>
   <li><a href="#checking-the-fit" id="toc-checking-the-fit" class="nav-link" data-scroll-target="#checking-the-fit">Checking the fit</a></li>
   <li><a href="#autocorrelation" id="toc-autocorrelation" class="nav-link" data-scroll-target="#autocorrelation">Autocorrelation</a></li>
   </ul></li>
   <li><a href="#what-the-model-tells-us" id="toc-what-the-model-tells-us" class="nav-link" data-scroll-target="#what-the-model-tells-us">What the model tells us</a></li>
-  <li><a href="#does-grade-improve-the-model-aic" id="toc-does-grade-improve-the-model-aic" class="nav-link" data-scroll-target="#does-grade-improve-the-model-aic">Does grade improve the model? (AIC)</a></li>
   </ul></li>
   <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a>
   <ul class="collapse">
   <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
   <li><a href="#what-this-means" id="toc-what-this-means" class="nav-link" data-scroll-target="#what-this-means">What this means</a></li>
-  <li><a href="#what-this-means-1" id="toc-what-this-means-1" class="nav-link" data-scroll-target="#what-this-means-1">What this means</a></li>
   <li><a href="#where-id-go-next" id="toc-where-id-go-next" class="nav-link" data-scroll-target="#where-id-go-next">Where I’d go next</a></li>
+  <li><a href="#where-id-go-next-1" id="toc-where-id-go-next-1" class="nav-link" data-scroll-target="#where-id-go-next-1">Where I’d go next</a></li>
   </ul></li>
   <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a>
   <ul class="collapse">
@@ -243,6 +244,11 @@ window.Quarto = {
 <p>That makes traffic safety an <strong>environmental justice</strong> issue. Nationally, pedestrian deaths rose 72% between 2009 and 2024, and Black and Native Americans, older adults, and people walking in low-income neighborhoods die at disproportionately high rates (Smart Growth America, 2024). Those risks overlap, which is why an <strong>intersectional</strong> lens matters: an older adult crossing a wide arterial to reach a bus stop, a delivery worker on an e-bike, and a kid walking to school all experience the same street differently. The people most exposed to dangerous streets are often the people with the fewest alternatives, who walk, bike, scoot, or ride transit because they don’t own a car, not because they choose to.</p>
 <p>Researchers have already connected these threads at a national scale. Analyzing every U.S. pedestrian death from 2010 to 2019, Taylor et al.&nbsp;(2023) found that census tracts graded D had 2.60 times the rate of pedestrian fatalities of tracts graded A, with risk increasing step by step from A to D. My analysis asks a related question at a finer scale: whether the same pattern shows up in <em>non-fatal</em> pedestrian and bicycle crashes across Los Angeles block groups, which happen far more often and shape how safe people feel moving through their neighborhoods every day.</p>
 <p>Los Angeles has made public commitments to safer streets. In 2015, the city launched <em>Vision Zero</em> with the goal of eliminating traffic deaths by 2025. That year came and went with 290 people killed in traffic in the city, more than were killed by homicide, and more than 150 of the fatal collisions involved pedestrians (Harjai, 2026). In March 2024, voters approved Measure HLA, which requires the city to build the bus, bike, and pedestrian improvements already laid out in its Mobility Plan whenever it repaves a qualifying stretch of street. Implementation has been slow: two years after the vote, advocates counted only about 300 feet of HLA-triggered upgrades, all of them bike lanes on a single street in Tarzana (Linton, 2026). If history still shapes where crashes happen, then where those investments go first is a question of repair, not just engineering.</p>
+</section>
+<section id="a-note-on-the-data-and-my-position" class="level2">
+<h2 class="anchored" data-anchor-id="a-note-on-the-data-and-my-position">A note on the data and my position</h2>
+<p>Every point in this analysis is a person: someone who was hit while walking to work, waiting for a bus, riding a bike home, or crossing the street with their kids. Behind each crash is an injury, a hospital visit, missed work, or a fear of walking that same street again, and none of that shows up in a count. I’ve tried to keep that in mind throughout, and I hope readers do too.</p>
+<p>I approach this work as a cyclist, an environmental data science student, and an environmental justice advocate. I don’t speak for the communities that live with the legacy of redlining every day. The people who live in these neighborhoods are the experts on which intersections feel unsafe and why. This analysis is meant to add evidence to conversations they have long been leading, not to replace their knowledge.</p>
 </section>
 <section id="the-data-and-how-i-cleaned-it" class="level2">
 <h2 class="anchored" data-anchor-id="the-data-and-how-i-cleaned-it">The data and how I cleaned it</h2>
@@ -597,18 +603,49 @@ Figure&nbsp;7: Directed acyclic graph of the theorized causal relationships betw
 <p><span class="math display">\[
 H_0: \beta_3 = \beta_4 = \beta_5 = 0 \qquad H_A: \text{at least one of } \beta_3, \beta_4, \beta_5 \neq 0
 \]</span></p>
-<p><a href="#fig-crash-grade" class="quarto-xref">Figure&nbsp;4</a> is the visual version of this question. I evaluate it in two ways: the test of each grade coefficient in the model summary, and a comparison of the simple and complex models using AIC.</p>
+<p><a href="#fig-crash-grade" class="quarto-xref">Figure&nbsp;4</a> is the visual version of this question. I evaluate it in two ways: a comparison of the simple and complex models using AIC, and the test of each grade coefficient in the complex model’s summary.</p>
 </section>
 </section>
 <section id="modeling" class="level1">
 <h1>Modeling</h1>
 <section id="fitting-the-poisson-regression" class="level2">
 <h2 class="anchored" data-anchor-id="fitting-the-poisson-regression">Fitting the Poisson regression</h2>
+<p>I fit the model in two steps. I started with the <strong>simple model</strong>, which includes only traffic proximity and the share of low-income residents. Fitting this model first gives a baseline for how well traffic and income alone explain crash counts.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Fit Poisson model without grade (simple model)</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>withoutgrade_glm <span class="ot">&lt;-</span> <span class="fu">glm</span>(n_crashes<span class="sc">~</span>log_ptraf <span class="sc">+</span> lowinc_pct, <span class="at">family =</span> <span class="fu">poisson</span>(<span class="at">link=</span><span class="st">"log"</span>), <span class="at">data =</span> bg_crashes)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summary</span>(withoutgrade_glm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+glm(formula = n_crashes ~ log_ptraf + lowinc_pct, family = poisson(link = "log"), 
+    data = bg_crashes)
+
+Coefficients:
+             Estimate Std. Error z value Pr(&gt;|z|)    
+(Intercept) 0.4218117  0.0404827   10.42   &lt;2e-16 ***
+log_ptraf   0.1315779  0.0061811   21.29   &lt;2e-16 ***
+lowinc_pct  0.0124732  0.0003923   31.79   &lt;2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for poisson family taken to be 1)
+
+    Null deviance: 15079  on 2945  degrees of freedom
+Residual deviance: 13404  on 2943  degrees of freedom
+AIC: 22134
+
+Number of Fisher Scoring iterations: 5</code></pre>
+</div>
+</div>
+<p>My question, though, is whether HOLC grade explains crashes <strong>beyond</strong> traffic and income. So next, I fit the <strong>complex model</strong>, which adds grade to the same two predictors.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Fit Poisson model with grade (complex model)</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>withgrade_glm <span class="ot">&lt;-</span> <span class="fu">glm</span>(n_crashes<span class="sc">~</span>log_ptraf <span class="sc">+</span> lowinc_pct <span class="sc">+</span> grade, <span class="at">family =</span> <span class="fu">poisson</span>(<span class="at">link=</span><span class="st">"log"</span>), <span class="at">data =</span> bg_crashes)</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(withgrade_glm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>withgrade_glm <span class="ot">&lt;-</span> <span class="fu">glm</span>(n_crashes<span class="sc">~</span>log_ptraf <span class="sc">+</span> lowinc_pct <span class="sc">+</span> grade, <span class="at">family =</span> <span class="fu">poisson</span>(<span class="at">link=</span><span class="st">"log"</span>), <span class="at">data =</span> bg_crashes)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(withgrade_glm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>
@@ -636,9 +673,26 @@ AIC: 22022
 Number of Fisher Scoring iterations: 5</code></pre>
 </div>
 </div>
+<section id="does-grade-improve-the-model-aic" class="level3">
+<h3 class="anchored" data-anchor-id="does-grade-improve-the-model-aic">Does grade improve the model? (AIC)</h3>
+<p>To decide which model better explains the data, I compared them using the <strong>Akaike Information Criterion (AIC)</strong>. AIC balances how well a model fits against how complex it is, and a lower AIC means a better model.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Compare models with AIC</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">AIC</span>(withoutgrade_glm, withgrade_glm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 df      AIC
+withoutgrade_glm  3 22133.81
+withgrade_glm     6 22022.50</code></pre>
+</div>
+</div>
+<p>The model with grade has an AIC of 22,022.50, compared with 22,133.81 for the model without grade, a difference of about 111 points. Adding grade uses three more parameters (one each for grades B, C, and D), and AIC penalizes that extra complexity, yet the model with grade still comes out far ahead. As a rule of thumb, a difference of more than 10 points is considered strong support for the lower-AIC model, so this is a large improvement. Knowing a neighborhood’s 1930s HOLC grade improves our ability to explain where pedestrian and bicycle crashes happen today, beyond what traffic proximity and income already tell us. I use the complex model for the rest of the analysis.</p>
+<p>One caveat: AIC here is based on the Poisson likelihood, which assumes the variance of crash counts equals their mean. Because the data are overdispersed (see below), the size of this difference is likely overstated. With a gap this large, though, the model with grade would very likely still be preferred.</p>
+</section>
 <section id="reading-the-summary-table" class="level3">
 <h3 class="anchored" data-anchor-id="reading-the-summary-table">Reading the summary table</h3>
-<p>The model was fit to 2,946 graded block groups. Poisson coefficients are on the log scale, so I exponentiate them to read them as multipliers on the expected number of crashes, holding the other variables constant. All five predictors are statistically significant (p &lt; 0.001).</p>
+<p>The complex model was fit to 2,946 graded block groups. Poisson coefficients are on the log scale, so I exponentiate them to read them as multipliers on the expected number of crashes, holding the other variables constant. All five predictors are statistically significant (p &lt; 0.001).</p>
 <ul>
 <li><p><strong>Traffic proximity:</strong> the coefficient for <code>log_ptraf</code> is 0.125 (SE = 0.006). Each one-unit increase in log traffic proximity multiplies the expected number of crashes by e^0.125 ≈ 1.13, about a 13% increase.</p></li>
 <li><p><strong>Low income:</strong> the coefficient for <code>lowinc_pct</code> is 0.011 (SE = 0.0004). Each additional percentage point of low-income residents multiplies expected crashes by about 1.011, roughly a 1.1% increase per point. That sounds small, but it adds up: a 10-point increase in low-income share means about 11.5% more expected crashes.</p></li>
@@ -658,38 +712,38 @@ Number of Fisher Scoring iterations: 5</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Prediction grid</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Grid of all combinations of traffic proximity and grade, with low income held at its median</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>crashes_grid <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">log_ptraf =</span> <span class="fu">seq</span>(<span class="fl">0.2</span>, <span class="dv">10</span>, <span class="at">by =</span> <span class="fl">0.2</span>),</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">grade =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>, <span class="st">"D"</span>),</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">lowinc_pct =</span> <span class="fu">median</span>(bg_crashes<span class="sc">$</span>lowinc_pct)</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>crashes_grid<span class="sc">$</span>p_high_crashes <span class="ot">&lt;-</span> <span class="fu">predict</span>( <span class="co"># new column of predicted values for every combination of predictors</span></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  withgrade_glm, <span class="co"># the glm</span></span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">newdata =</span> crashes_grid, <span class="co"># the grid</span></span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">"response"</span> <span class="co"># returns the expected crash COUNT (not a probability, despite the column name)</span></span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Grid of all combinations of traffic proximity and grade, with low income held at its median</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>crashes_grid <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">log_ptraf =</span> <span class="fu">seq</span>(<span class="fl">0.2</span>, <span class="dv">10</span>, <span class="at">by =</span> <span class="fl">0.2</span>),</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">grade =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>, <span class="st">"D"</span>),</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">lowinc_pct =</span> <span class="fu">median</span>(bg_crashes<span class="sc">$</span>lowinc_pct)</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>crashes_grid<span class="sc">$</span>p_high_crashes <span class="ot">&lt;-</span> <span class="fu">predict</span>( <span class="co"># new column of predicted values for every combination of predictors</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>  withgrade_glm, <span class="co"># the glm</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">newdata =</span> crashes_grid, <span class="co"># the grid</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">"response"</span> <span class="co"># returns the expected crash COUNT (not a probability, despite the column name)</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(bg_crashes, <span class="fu">aes</span>(<span class="at">x =</span> log_ptraf, <span class="at">y =</span> <span class="fu">as.integer</span>(n_crashes), <span class="at">color =</span> grade)) <span class="sc">+</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">position =</span> <span class="fu">position_jitter</span>(<span class="at">height =</span> <span class="fl">0.1</span>, <span class="at">width =</span> <span class="dv">0</span>),</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">shape =</span> <span class="dv">21</span>,</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">alpha =</span> <span class="fl">0.5</span></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(</span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">y =</span> p_high_crashes),</span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> crashes_grid,</span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">linewidth =</span> <span class="fl">1.5</span></span>
-<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"log ptraf"</span>,</span>
-<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"number of crashes"</span>,</span>
-<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"grade"</span></span>
-<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(bg_crashes, <span class="fu">aes</span>(<span class="at">x =</span> log_ptraf, <span class="at">y =</span> <span class="fu">as.integer</span>(n_crashes), <span class="at">color =</span> grade)) <span class="sc">+</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">position =</span> <span class="fu">position_jitter</span>(<span class="at">height =</span> <span class="fl">0.1</span>, <span class="at">width =</span> <span class="dv">0</span>),</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">shape =</span> <span class="dv">21</span>,</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">alpha =</span> <span class="fl">0.5</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">y =</span> p_high_crashes),</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> crashes_grid,</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">linewidth =</span> <span class="fl">1.5</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"log ptraf"</span>,</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"number of crashes"</span>,</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"grade"</span></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-poisson-fit" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -713,25 +767,22 @@ Figure&nbsp;8: Observed crash counts (points) and Poisson model predictions (lin
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>residuals_df <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">predicted =</span> <span class="fu">fitted</span>(withgrade_glm),</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">residuals =</span> <span class="fu">residuals</span>(withgrade_glm, <span class="at">type =</span> <span class="st">"deviance"</span>)</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot Residuals</span></span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(residuals_df, <span class="fu">aes</span>(<span class="at">x =</span> predicted, <span class="at">y =</span> residuals)) <span class="sc">+</span></span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">"blue"</span>, <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Deviance Residuals v.s Fitted Values"</span>,</span>
-<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Predicted Values"</span>,</span>
-<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Deviance Residuals"</span></span>
-<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a><span class="fu">theme_minimal</span>()</span>
-<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a><span class="co"># If the model fits well, residuals scatter evenly around 0 with no pattern.</span></span>
-<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a><span class="co"># A spread that widens as fitted values increase suggests more variation than a Poisson model expects.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>residuals_df <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">predicted =</span> <span class="fu">fitted</span>(withgrade_glm),</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">residuals =</span> <span class="fu">residuals</span>(withgrade_glm, <span class="at">type =</span> <span class="st">"deviance"</span>)</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot Residuals</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(residuals_df, <span class="fu">aes</span>(<span class="at">x =</span> predicted, <span class="at">y =</span> residuals)) <span class="sc">+</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">"blue"</span>, <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Deviance Residuals v.s Fitted Values"</span>,</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Predicted Values"</span>,</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Deviance Residuals"</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-residuals" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -755,26 +806,25 @@ Figure&nbsp;9: Deviance residuals versus fitted values for the Poisson model wit
 <div class="cell">
 <details class="code-fold">
 <summary>ACF of residuals</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(<span class="fu">residuals</span>(withgrade_glm))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(<span class="fu">residuals</span>(withgrade_glm), <span class="at">main =</span> <span class="st">"ACF of Poisson Model Residuals"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-acf" class="quarto-float quarto-figure quarto-figure-center anchored" width="768">
+<div id="fig-acf" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-acf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="blog-post_files/figure-html/fig-acf-1.png" id="fig-acf" class="img-fluid figure-img" width="768">
+<img src="blog-post_files/figure-html/fig-acf-1.png" class="img-fluid figure-img" width="768">
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-acf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;10
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-acf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10: Autocorrelation function (ACF) of the Poisson model’s residuals. Dashed lines show approximate 95% bounds for no autocorrelation.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>The Poisson model assumes that each block group’s crash count is independent of the others. Autocorrelation in the crash counts themselves is common and isn’t a problem on its own. What can bias the results is autocorrelation in the model’s <em>residuals</em>: a pattern in the errors that traffic proximity, income, and grade don’t explain.</p>
-<p>My model doesn’t have a time dimension, since crashes are summed over 2020–2025 for each block group. So I checked the residuals in the order the block groups appear in the data, which follows their Census IDs. Because Census IDs are nested (county, then tract, then block group), block groups next to each other in the data are usually near each other on the map.</p>
-<p><a href="#fig-acf" class="quarto-xref">Figure&nbsp;10</a> shows that the residuals <strong>are</strong> autocorrelated. Almost every bar extends above the dashed lines, which mark the range we’d expect if there were no autocorrelation. The strongest correlation is at lag 1 (about 0.23), and it shrinks slowly after that but stays positive across all the lags shown.</p>
-<p>In plain terms, block groups that are near each other tend to have similar errors: if the model underestimates crashes in one block group, it often underestimates them in its neighbors too. This likely happens because nearby block groups share the same busy streets and neighborhood conditions, which my model doesn’t include.</p>
-<p>This matters because the model treats each block group as independent when they aren’t. As a result, my standard errors are too small, so my p-values and confidence intervals are smaller than they should be. Along with the overdispersion noted above, this means my results are less certain than the model output suggests. I include this as a limitation below.</p>
+<p>The Poisson model assumes that each observation is independent of the others. Crash data, though, are collected over time, and crashes are rarely independent from one period to the next: a busy month tends to be followed by another busy month, crashes follow seasonal patterns, and travel changed sharply during the COVID-19 pandemic. This kind of relationship over time is called <em>temporal autocorrelation</em>.</p>
+<p>Autocorrelation in the crash counts themselves is common and isn’t a problem on its own. What can bias the results is autocorrelation in the model’s <em>residuals</em>: a pattern in the errors that traffic proximity, income, and grade don’t explain. <a href="#fig-acf" class="quarto-xref">Figure&nbsp;10</a> shows that the residuals <strong>are</strong> autocorrelated. Almost every bar extends above the dashed lines, which mark the range we’d expect if there were no autocorrelation. The strongest correlation is at lag 1 (about 0.23), and it shrinks slowly after that but stays positive across all the lags shown.</p>
+<p>My model can’t account for this, because it doesn’t include time. Each block group’s crashes are added up over the full 2020–2025 period, so the model can’t tell whether those crashes were spread evenly across six years or concentrated in a few busy months, and it can’t separate a pandemic-year dip from a lasting pattern. Those patterns over time end up in the errors instead.</p>
+<p>This matters because the model treats each observation as independent when it isn’t. As a result, my standard errors are too small, so my p-values and confidence intervals are smaller than they should be. Along with the overdispersion noted above, this means my results are less certain than the model output suggests. I include this as a limitation below.</p>
 </section>
 </section>
 <section id="what-the-model-tells-us" class="level2">
@@ -784,54 +834,7 @@ Figure&nbsp;10
 <p>These results line up with national research. Taylor et al.&nbsp;(2023) found that grade D census tracts had 2.60 times the rate of pedestrian <em>fatalities</em> of grade A tracts. My estimates are smaller, but they describe a different outcome: non-fatal pedestrian and bicycle crashes, at a finer geographic scale, after controlling for traffic proximity and income. Together, they suggest that the legacy of redlining shows up across the full range of crash severity, not only in the deadliest outcomes.</p>
 <p>What could be behind that gap? This analysis can’t say directly, but the history points to some likely candidates: decades of disinvestment in sidewalks, crosswalks, lighting, and street trees; wide arterials and freeway ramps designed for speed; and slower arrival of bike lanes and traffic calming. These are the conditions people navigate every day when they walk to the bus or ride to work.</p>
 <p>Through an intersectional lens, the stakes are even more concentrated. Formerly redlined neighborhoods are often home to more people of color and lower-income households, who are less likely to own a car and more likely to rely on walking, biking, scooters, and transit. Elders, people with disabilities, and kids walking to school face the same streets with even less margin for error. The people with the fewest alternatives are often the ones bearing the most risk on the street.</p>
-<p>Two cautions apply. First, the model’s standard errors are likely too small: the data show substantial overdispersion (the residual deviance is about 4.5 times its degrees of freedom), and the residuals are autocorrelated. The <em>direction</em> and rough <em>size</em> of the grade effects are informative, but the evidence is less precise than the very small p-values suggest. Second, this is an association from observational data, not proof that a 1939 map <em>caused</em> a crash today. The DAG lays out the assumptions behind treating it as evidence of an effect, and the limitations below lay out where those assumptions might break.</p>
-</section>
-<section id="does-grade-improve-the-model-aic" class="level2">
-<h2 class="anchored" data-anchor-id="does-grade-improve-the-model-aic">Does grade improve the model? (AIC)</h2>
-<p>To see whether grade adds explanatory power, I compared the complex model with a simple model that leaves grade out.</p>
-<div class="cell">
-<details class="code-fold">
-<summary>Fit Poisson model without grade (simple model)</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>withoutgrade_glm <span class="ot">&lt;-</span> <span class="fu">glm</span>(n_crashes<span class="sc">~</span>log_ptraf <span class="sc">+</span> lowinc_pct, <span class="at">family =</span> <span class="fu">poisson</span>(<span class="at">link=</span><span class="st">"log"</span>), <span class="at">data =</span> bg_crashes)</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summary</span>(withoutgrade_glm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>
-Call:
-glm(formula = n_crashes ~ log_ptraf + lowinc_pct, family = poisson(link = "log"), 
-    data = bg_crashes)
-
-Coefficients:
-             Estimate Std. Error z value Pr(&gt;|z|)    
-(Intercept) 0.4218117  0.0404827   10.42   &lt;2e-16 ***
-log_ptraf   0.1315779  0.0061811   21.29   &lt;2e-16 ***
-lowinc_pct  0.0124732  0.0003923   31.79   &lt;2e-16 ***
----
-Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
-
-(Dispersion parameter for poisson family taken to be 1)
-
-    Null deviance: 15079  on 2945  degrees of freedom
-Residual deviance: 13404  on 2943  degrees of freedom
-AIC: 22134
-
-Number of Fisher Scoring iterations: 5</code></pre>
-</div>
-</div>
-<p>The <strong>Akaike Information Criterion (AIC)</strong> balances how well a model fits against how complex it is. A lower AIC means a better model.</p>
-<div class="cell">
-<details class="code-fold">
-<summary>Compare models with AIC</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">AIC</span>(withoutgrade_glm, withgrade_glm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>                 df      AIC
-withoutgrade_glm  3 22133.81
-withgrade_glm     6 22022.50</code></pre>
-</div>
-</div>
-<p>The model with grade has an AIC of 22,022.50, compared with 22,133.81 for the model without grade, a difference of about 111 points. Adding grade uses three more parameters (one each for grades B, C, and D), and AIC penalizes that extra complexity, yet the model with grade still comes out far ahead. As a rule of thumb, a difference of more than 10 points is considered strong support for the lower-AIC model, so this is a large improvement. Knowing a neighborhood’s 1930s HOLC grade improves our ability to explain where pedestrian and bicycle crashes happen today, beyond what traffic proximity and income already tell us.</p>
-<p>One caveat: AIC here is based on the Poisson likelihood, which assumes the variance of crash counts equals their mean. Because the data are overdispersed, the size of this difference is likely overstated. With a gap this large, though, the model with grade would very likely still be preferred.</p>
+<p>Two cautions apply. First, the model’s standard errors are likely too small: the data show substantial overdispersion (the residual deviance is about 4.5 times its degrees of freedom), and the residuals are autocorrelated. The <em>direction</em> and rough <em>size</em> of the grade effects are informative, but the evidence is less precise than the very small p-values suggest. Second, this is an association from observational data, not proof that a 1930s map <em>caused</em> a crash today. The DAG lays out the assumptions behind treating it as evidence of an effect, and the limitations below lay out where those assumptions might break.</p>
 </section>
 </section>
 <section id="conclusion" class="level1">
@@ -841,24 +844,27 @@ withgrade_glm     6 22022.50</code></pre>
 <h2 class="anchored" data-anchor-id="results">Results</h2>
 <p>All three HOLC grade coefficients are statistically significant (p &lt; 0.001), so I <strong>reject</strong> the null hypothesis that HOLC grade does not explain pedestrian and bicycle crash counts once traffic proximity and income are accounted for.</p>
 <p>Compared with grade A block groups with the same traffic proximity and low-income share, expected crash counts are about 30% higher in grade B, 50% higher in grade C, and 50% higher in grade D. The effect rises from A to B to C and then levels off, so the clearest divide is between the neighborhoods HOLC rated as desirable (A and B) and those it marked as declining or hazardous (C and D).</p>
-<p>The AIC comparison tells the same story. The model that includes grade has an AIC about 111 points lower than the model without it (22,022.50 vs.&nbsp;22,133.81), strong evidence that historic grade adds real explanatory power even after penalizing the added complexity.</p>
+<p>The AIC comparison supports the same conclusion. The model that includes grade has an AIC about 111 points lower than the model without it (22,022.50 vs.&nbsp;22,133.81). AIC penalizes a model for each predictor it adds, so a gap this large means that grade improves the model by far more than the cost of the extra complexity. In other words, knowing a neighborhood’s HOLC grade helps explain crash counts beyond what traffic proximity and income already explain.</p>
 <p>These results come with an important caveat. The model is overdispersed: the residual deviance is about 4.5 times its degrees of freedom, and the residuals range far beyond what a Poisson model expects. Crash counts may also be spatially autocorrelated, since neighboring block groups share streets. Both problems make the standard errors too small, so the p-values and the AIC gap likely overstate how certain these results are. Still, the direction of the effect is consistent across the exploratory plots, the coefficients, and the model comparison, and the gaps are large enough that the main conclusion is likely to hold under a model that accounts for the extra variation.</p>
 </section>
 <section id="what-this-means" class="level2">
 <h2 class="anchored" data-anchor-id="what-this-means">What this means</h2>
-</section>
-<section id="what-this-means-1" class="level2">
-<h2 class="anchored" data-anchor-id="what-this-means-1">What this means</h2>
 <p>A neighborhood’s 1930s HOLC grade helps predict how many pedestrian and bicycle crashes happen there today. Even when two neighborhoods have the same amount of nearby traffic and the same share of low-income residents, the one that HOLC graded C or D is expected to have more pedestrian and bicycle crashes than the one graded A. This doesn’t prove that redlining <em>causes</em> crashes. But it fits a long history of disinvestment, freeway construction, and street design that put moving cars through these neighborhoods ahead of the safety of the people living in them.</p>
 <p>This matters for Los Angeles, which set out to end traffic deaths by 2025 through Vision Zero and whose voters passed Measure HLA to require safer streets. If crash risk follows historical patterns, then deciding where to invest based only on where crashes are reported today isn’t enough, especially since police-reported crash data likely undercount crashes in these same neighborhoods. Safety investments should also prioritize the neighborhoods that were systematically passed over. And the people who live there, who often have the fewest alternatives to walking and biking, should help decide what safer streets look like.</p>
 <p>This matters for Los Angeles, which set out to end traffic deaths by 2025 through Vision Zero and whose voters passed Measure HLA to require safer streets. If crash risk follows historical patterns, then deciding where to invest based only on where crashes are reported today isn’t enough, especially since police-reported crash data likely undercount crashes in these same neighborhoods. Safety investments should also prioritize the neighborhoods that were systematically passed over. And the people who live there, who often have the fewest alternatives to walking and biking, should help decide what safer streets look like.</p>
 </section>
 <section id="where-id-go-next" class="level2">
 <h2 class="anchored" data-anchor-id="where-id-go-next">Where I’d go next</h2>
+</section>
+<section id="where-id-go-next-1" class="level2">
+<h2 class="anchored" data-anchor-id="where-id-go-next-1">Where I’d go next</h2>
 <ul>
-<li><p><strong>Infrastructure across HOLC grades.</strong> Freeways and on-ramps, protected versus painted bike lanes, sidewalk gaps, marked crosswalks, street lighting, and speed limits are the likely <em>mechanisms</em> connecting redlining to crash risk. Mapping them by grade would help move from “redlined areas have more crashes” to “here’s why, and here’s what to fix.”</p></li>
-<li><p><strong>Access to different ways of getting around.</strong> Comparing household vehicle ownership with access to bikes, e-bikes, scooters, and bike- and scooter-share across grades would show who is walking and biking because they <em>have to</em>.</p></li>
-<li><p><strong>Exposure.</strong> Counting the people actually walking and biking would let me model crash <em>risk</em> per trip, not just crash totals.</p></li>
+<li><strong>Infrastructure across HOLC grades.</strong> Freeways and on-ramps, protected versus painted bike lanes, sidewalk gaps, marked crosswalks, street lighting, and speed limits are the likely <em>mechanisms</em> connecting redlining to crash risk. Mapping them by grade would help move from “redlined areas have more crashes” to “here’s why, and here’s what to fix.”</li>
+<li><strong>Access to different ways of getting around.</strong> Comparing household vehicle ownership with access to bikes, e-bikes, scooters, and bike- and scooter-share across grades would show who is walking and biking because they <em>have to</em>.</li>
+<li><strong>Weather and climate.</strong> Crash risk also depends on conditions that change over time, such as rain, extreme heat, wildfire smoke, and seasonal daylight. Rain reduces visibility and traction, while extreme heat and poor air quality can impact how and when people walk and bike. SWITRS crash reports record weather and road surface conditions, so a future analysis could test whether crashes increase during these events, and whether those increases are larger in formerly redlined neighborhoods, where less shade and fewer street trees may leave people walking and biking more exposed. As climate change makes extreme heat and other weather events more frequent in Los Angeles, understanding these connections will be important for planning streets that stay safe for everyone.</li>
+<li><strong>Tree canopy and green space.</strong> Tree cover and parks are unevenly distributed across Los Angeles, and they may shape street safety in several ways. Street trees can narrow how wide a road feels to drivers, which may encourage slower speeds, and they provide shade that makes walking and biking more comfortable in hot weather. Parks and green spaces also influence where people walk and bike, and how often. A future analysis could combine urban tree canopy data, such as American Forests’ Tree Equity Score, with park locations to test whether tree cover and access to green space differ across HOLC grades, and whether block groups with more canopy have fewer crashes after accounting for traffic and income. This would help show whether greening streets in formerly redlined neighborhoods could improve both climate resilience and traffic safety.</li>
+<li><strong>Disability and accessibility.</strong> People with disabilities, including wheelchair users, people who are blind or have low vision, and people who walk more slowly, rely on sidewalks, curb ramps, and crosswalks that are often missing or in poor repair. Crash reports don’t record whether the person hit had a disability, so this analysis can’t show whether disabled residents face higher risk. A future analysis could combine American Community Survey data on disability with information on sidewalk condition, curb ramps, and accessible crossing signals across HOLC grades. That would show whether the legacy of disinvestment in formerly redlined neighborhoods makes streets especially dangerous for people who have the fewest alternatives to walking and rolling.</li>
+<li><strong>Exposure.</strong> Counting the people actually walking and biking would let me model crash <em>risk</em> per trip, not just crash totals.</li>
 </ul>
 </section>
 </section>
@@ -867,7 +873,7 @@ withgrade_glm     6 22022.50</code></pre>
 <p><strong>The model</strong></p>
 <ul>
 <li><strong>Overdispersion.</strong> A Poisson model assumes the variance of crash counts equals their mean. My model’s residual deviance is about 4.5 times its degrees of freedom, and the residuals range far beyond what a Poisson model expects (<a href="#fig-residuals" class="quarto-xref">Figure&nbsp;9</a>). Crash counts are much more variable than the model allows, likely because crashes cluster along a few dangerous corridors. As a result, the standard errors are too small and the p-values look more certain than they should. A negative binomial model would relax this assumption.</li>
-<li><strong>Autocorrelation.</strong> The model’s residuals are autocorrelated (<a href="#fig-acf" class="quarto-xref">Figure&nbsp;10</a>): nearly every lag is above the 95% bounds, with the strongest correlation at lag 1 (about 0.23). Block groups near each other tend to have similar errors, likely because they share the same busy streets and neighborhood conditions, which the model doesn’t include. Because the model treats these block groups as independent when they aren’t, the standard errors are too small, and the p-values and confidence intervals are smaller than they should be. A spatial model that accounts for neighboring block groups would help address this.</li>
+<li><strong>Temporal autocorrelation.</strong> The model’s residuals are autocorrelated (<a href="#fig-acf" class="quarto-xref">Figure&nbsp;10</a>): nearly every lag is above the 95% bounds, with the strongest correlation at lag 1 (about 0.23). Crashes are related over time (busy periods tend to follow busy periods, and travel changed sharply during the pandemic), but my model sums crashes over 2020–2025 and doesn’t include time, so those patterns end up in the errors. Because the model treats observations as independent when they aren’t, the standard errors are too small, and the p-values and confidence intervals are smaller than they should be. A model that keeps crashes by year or month and accounts for time, such as a time-series or panel model, would help address this.</li>
 <li><strong>Together, these two problems mean my results are less certain than they look.</strong> The direction and rough size of the grade effects are still informative, but the very small p-values overstate how precise they are.</li>
 <li><strong>Counts, not rates.</strong> Block groups differ in how many people live in them and pass through them. Without an exposure term, a block group could have more crashes simply because more people are there.</li>
 <li><strong>Confounder or mediator?</strong> If redlining <em>caused</em> today’s traffic patterns and income levels, controlling for them removes part of the effect I’m trying to measure, so my estimates of the grade effects are likely conservative.</li>
@@ -880,7 +886,8 @@ withgrade_glm     6 22022.50</code></pre>
 <li><strong>Missing locations.</strong> Crashes without usable coordinates were dropped. If location data quality varies across neighborhoods, that introduces bias.</li>
 <li><strong>Old maps, new boundaries.</strong> HOLC polygons from the 1930s don’t line up with today’s block groups. Assigning each block group a single grade can misclassify block groups that straddle a boundary, and the HOLC maps only cover part of today’s LA County.</li>
 <li><strong>Residents aren’t the only people on the street.</strong> EJScreen describes who <em>lives</em> in a block group, but the person hit in a crosswalk might live across town. The block group with the most crashes (78) has a relatively low share of low-income residents, which may reflect a busy area where many of the people walking and biking live elsewhere.</li>
-<li><strong>An unusual time period.</strong> 2020–2025 includes the COVID-19 pandemic, which changed how much, when, and how people traveled.</li>
+<li><strong>Where a crash happens isn’t where the person lives.</strong> Each crash is counted in the block group where it occurred, but the person who was hit may live somewhere else entirely, in a different block group or a different HOLC grade. Crash reports don’t record where pedestrians and bicyclists live, so this analysis measures how dangerous a <em>place</em> is, not who is being hurt. A crash on a busy commercial corridor in a grade D neighborhood may involve a commuter or shopper from a grade A neighborhood, and the reverse is also true. The same caution applies to the predictors: EJScreen describes the people who <em>live</em> in a block group, not everyone walking or biking through it. The block group with the most crashes (78) has a relatively low share of low-income residents, which may reflect a busy area where many of the people on the street live elsewhere.</li>
+<li><strong>An unusual time period.</strong> 2020–2025 includes the COVID-19 pandemic, which changed how much, when, and how people traveled. Because crashes are summed across all six years, the model can’t separate pandemic-era patterns from longer-term ones.</li>
 <li><strong>The risk of a deficit story.</strong> Data like these can make formerly redlined neighborhoods look defined by harm. They are also places with deep community knowledge about which intersections are dangerous. Community-reported near misses and street audits would add what police reports leave out.</li>
 </ul>
 <section id="references" class="level2">
