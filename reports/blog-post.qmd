@@ -59,6 +59,12 @@ Researchers have already connected these threads at a national scale. Analyzing 
 
 Los Angeles has made public commitments to safer streets. In 2015, the city launched _Vision Zero_ with the goal of eliminating traffic deaths by 2025. That year came and went with 290 people killed in traffic in the city, more than were killed by homicide, and more than 150 of the fatal collisions involved pedestrians (Harjai, 2026). In March 2024, voters approved Measure HLA, which requires the city to build the bus, bike, and pedestrian improvements already laid out in its Mobility Plan whenever it repaves a qualifying stretch of street. Implementation has been slow: two years after the vote, advocates counted only about 300 feet of HLA-triggered upgrades, all of them bike lanes on a single street in Tarzana (Linton, 2026). If history still shapes where crashes happen, then where those investments go first is a question of repair, not just engineering.
 
+## A note on the data and my position
+
+Every point in this analysis is a person: someone who was hit while walking to work, waiting for a bus, riding a bike home, or crossing the street with their kids. Behind each crash is an injury, a hospital visit, missed work, or a fear of walking that same street again, and none of that shows up in a count. I've tried to keep that in mind throughout, and I hope readers do too.
+
+I approach this work as a cyclist, an environmental data science student, and an environmental justice advocate. I don't speak for the communities that live with the legacy of redlining every day. The people who live in these neighborhoods are the experts on which intersections feel unsafe and why. This analysis is meant to add evidence to conversations they have long been leading, not to replace their knowledge.
+
 ## The data and how I cleaned it
 I combined three public datasets:
 
@@ -327,11 +333,23 @@ $$
 H_0: \beta_3 = \beta_4 = \beta_5 = 0 \qquad H_A: \text{at least one of } \beta_3, \beta_4, \beta_5 \neq 0
 $$
 
-@fig-crash-grade is the visual version of this question. I evaluate it in two ways: the test of each grade coefficient in the model summary, and a comparison of the simple and complex models using AIC.
+@fig-crash-grade is the visual version of this question. I evaluate it in two ways: a comparison of the simple and complex models using AIC, and the test of each grade coefficient in the complex model's summary.
 
 # Modeling
 
 ## Fitting the Poisson regression
+
+I fit the model in two steps. I started with the **simple model**, which includes only traffic proximity and the share of low-income residents. Fitting this model first gives a baseline for how well traffic and income alone explain crash counts.
+
+```{r}
+#| label: simple-model
+#| code-summary: "Fit Poisson model without grade (simple model)"
+
+withoutgrade_glm <- glm(n_crashes~log_ptraf + lowinc_pct, family = poisson(link="log"), data = bg_crashes)
+  summary(withoutgrade_glm)
+```
+
+My question, though, is whether HOLC grade explains crashes **beyond** traffic and income. So next, I fit the **complex model**, which adds grade to the same two predictors.
 
 ```{r}
 #| label: poisson-model
@@ -341,9 +359,24 @@ withgrade_glm <- glm(n_crashes~log_ptraf + lowinc_pct + grade, family = poisson(
 summary(withgrade_glm)
 ```
 
+### Does grade improve the model? (AIC)
+To decide which model better explains the data, I compared them using the **Akaike Information Criterion (AIC)**. AIC balances how well a model fits against how complex it is, and a lower AIC means a better model.
+
+```{r}
+#| label: aic
+#| code-summary: "Compare models with AIC"
+
+AIC(withoutgrade_glm, withgrade_glm)
+```
+
+The model with grade has an AIC of 22,022.50, compared with 22,133.81 for the model without grade, a difference of about 111 points. Adding grade uses three more parameters (one each for grades B, C, and D), and AIC penalizes that extra complexity, yet the model with grade still comes out far ahead. As a rule of thumb, a difference of more than 10 points is considered strong support for the lower-AIC model, so this is a large improvement. Knowing a neighborhood's 1930s HOLC grade improves our ability to explain where pedestrian and bicycle crashes happen today, beyond what traffic proximity and income already tell us. I use the complex model for the rest of the analysis.
+
+One caveat: AIC here is based on the Poisson likelihood, which assumes the variance of crash counts equals their mean. Because the data are overdispersed (see below), the size of this difference is likely overstated. With a gap this large, though, the model with grade would very likely still be preferred.
+
+
 ### Reading the summary table
 
-The model was fit to 2,946 graded block groups. Poisson coefficients are on the log scale, so I exponentiate them to read them as multipliers on the expected number of crashes, holding the other variables constant. All five predictors are statistically significant (p < 0.001).
+The complex model was fit to 2,946 graded block groups. Poisson coefficients are on the log scale, so I exponentiate them to read them as multipliers on the expected number of crashes, holding the other variables constant. All five predictors are statistically significant (p < 0.001).
 
 - **Traffic proximity:** the coefficient for `log_ptraf` is 0.125 (SE = 0.006). Each one-unit increase in log traffic proximity multiplies the expected number of crashes by e^0.125 ≈ 1.13, about a 13% increase.
 
@@ -429,9 +462,6 @@ ggplot(residuals_df, aes(x = predicted, y = residuals)) +
     y = "Deviance Residuals"
   ) +
 theme_minimal()
-
-# If the model fits well, residuals scatter evenly around 0 with no pattern.
-# A spread that widens as fitted values increase suggests more variation than a Poisson model expects.
 ```
 
 @fig-residuals compares each block group's observed crash count with what the model predicted. If the model fit well, the residuals would scatter evenly around zero with no pattern, and for a Poisson model, most deviance residuals would fall between about −2 and 2.
@@ -444,20 +474,19 @@ The blue smoothed line stays flat and just below zero across the full range of p
 
 ```{r}
 #| label: fig-acf
+#| fig-cap: "Autocorrelation function (ACF) of the Poisson model's residuals. Dashed lines show approximate 95% bounds for no autocorrelation."
 #| code-summary: "ACF of residuals"
 
-acf(residuals(withgrade_glm))
+acf(residuals(withgrade_glm), main = "ACF of Poisson Model Residuals")
 ```
 
-The Poisson model assumes that each block group's crash count is independent of the others. Autocorrelation in the crash counts themselves is common and isn't a problem on its own. What can bias the results is autocorrelation in the model's *residuals*: a pattern in the errors that traffic proximity, income, and grade don't explain.
+The Poisson model assumes that each observation is independent of the others. Crash data, though, are collected over time, and crashes are rarely independent from one period to the next: a busy month tends to be followed by another busy month, crashes follow seasonal patterns, and travel changed sharply during the COVID-19 pandemic. This kind of relationship over time is called *temporal autocorrelation*.
 
-My model doesn't have a time dimension, since crashes are summed over 2020–2025 for each block group. So I checked the residuals in the order the block groups appear in the data, which follows their Census IDs. Because Census IDs are nested (county, then tract, then block group), block groups next to each other in the data are usually near each other on the map.
+Autocorrelation in the crash counts themselves is common and isn't a problem on its own. What can bias the results is autocorrelation in the model's *residuals*: a pattern in the errors that traffic proximity, income, and grade don't explain. @fig-acf shows that the residuals **are** autocorrelated. Almost every bar extends above the dashed lines, which mark the range we'd expect if there were no autocorrelation. The strongest correlation is at lag 1 (about 0.23), and it shrinks slowly after that but stays positive across all the lags shown.
 
-@fig-acf shows that the residuals **are** autocorrelated. Almost every bar extends above the dashed lines, which mark the range we'd expect if there were no autocorrelation. The strongest correlation is at lag 1 (about 0.23), and it shrinks slowly after that but stays positive across all the lags shown.
+My model can't account for this, because it doesn't include time. Each block group's crashes are added up over the full 2020–2025 period, so the model can't tell whether those crashes were spread evenly across six years or concentrated in a few busy months, and it can't separate a pandemic-year dip from a lasting pattern. Those patterns over time end up in the errors instead.
 
-In plain terms, block groups that are near each other tend to have similar errors: if the model underestimates crashes in one block group, it often underestimates them in its neighbors too. This likely happens because nearby block groups share the same busy streets and neighborhood conditions, which my model doesn't include.
-
-This matters because the model treats each block group as independent when they aren't. As a result, my standard errors are too small, so my p-values and confidence intervals are smaller than they should be. Along with the overdispersion noted above, this means my results are less certain than the model output suggests. I include this as a limitation below.
+This matters because the model treats each observation as independent when it isn't. As a result, my standard errors are too small, so my p-values and confidence intervals are smaller than they should be. Along with the overdispersion noted above, this means my results are less certain than the model output suggests. I include this as a limitation below.
 
 ## What the model tells us
 After accounting for how much traffic passes nearby and how many residents are low income, block groups in neighborhoods that HOLC graded C ("definitely declining") or D ("hazardous") in the 1930s are expected to see about 1.5 times as many pedestrian and bicycle crashes as block groups graded A: about 52% more for grade C and 53% more for grade D. Grade B block groups fall in between, with about 28% more. That is the part of the difference that traffic and income alone don't explain.
@@ -470,36 +499,12 @@ What could be behind that gap? This analysis can't say directly, but the history
 
 Through an intersectional lens, the stakes are even more concentrated. Formerly redlined neighborhoods are often home to more people of color and lower-income households, who are less likely to own a car and more likely to rely on walking, biking, scooters, and transit. Elders, people with disabilities, and kids walking to school face the same streets with even less margin for error. The people with the fewest alternatives are often the ones bearing the most risk on the street.
 
-Two cautions apply. First, the model's standard errors are likely too small: the data show substantial overdispersion (the residual deviance is about 4.5 times its degrees of freedom), and the residuals are autocorrelated. The *direction* and rough *size* of the grade effects are informative, but the evidence is less precise than the very small p-values suggest. Second, this is an association from observational data, not proof that a 1939 map *caused* a crash today. The DAG lays out the assumptions behind treating it as evidence of an effect, and the limitations below lay out where those assumptions might break.
-
-## Does grade improve the model? (AIC)
-
-To see whether grade adds explanatory power, I compared the complex model with a simple model that leaves grade out.
-
-```{r}
-#| label: simple-model
-#| code-summary: "Fit Poisson model without grade (simple model)"
-
-withoutgrade_glm <- glm(n_crashes~log_ptraf + lowinc_pct, family = poisson(link="log"), data = bg_crashes)
-  summary(withoutgrade_glm)
-```
-
-The **Akaike Information Criterion (AIC)** balances how well a model fits against how complex it is. A lower AIC means a better model.
-
-```{r}
-#| label: aic
-#| code-summary: "Compare models with AIC"
-
-AIC(withoutgrade_glm, withgrade_glm)
-```
-
-The model with grade has an AIC of 22,022.50, compared with 22,133.81 for the model without grade, a difference of about 111 points. Adding grade uses three more parameters (one each for grades B, C, and D), and AIC penalizes that extra complexity, yet the model with grade still comes out far ahead. As a rule of thumb, a difference of more than 10 points is considered strong support for the lower-AIC model, so this is a large improvement. Knowing a neighborhood's 1930s HOLC grade improves our ability to explain where pedestrian and bicycle crashes happen today, beyond what traffic proximity and income already tell us.
-
-One caveat: AIC here is based on the Poisson likelihood, which assumes the variance of crash counts equals their mean. Because the data are overdispersed, the size of this difference is likely overstated. With a gap this large, though, the model with grade would very likely still be preferred.
+Two cautions apply. First, the model's standard errors are likely too small: the data show substantial overdispersion (the residual deviance is about 4.5 times its degrees of freedom), and the residuals are autocorrelated. The *direction* and rough *size* of the grade effects are informative, but the evidence is less precise than the very small p-values suggest. Second, this is an association from observational data, not proof that a 1930s map *caused* a crash today. The DAG lays out the assumptions behind treating it as evidence of an effect, and the limitations below lay out where those assumptions might break.
 
 # Conclusion
 
 I set out to ask whether Los Angeles neighborhoods that were redlined in the 1930s experience more pedestrian and bicycle crashes today, even after accounting for nearby traffic and the share of low-income residents. Using a Poisson regression of 2020–2025 crash counts across 2,946 graded block groups, the answer is yes: a neighborhood's HOLC grade is associated with how many crashes happen there today, beyond what traffic and income explain.
+ 
 
 ## Results
 
@@ -507,11 +512,9 @@ All three HOLC grade coefficients are statistically significant (p < 0.001), so 
 
 Compared with grade A block groups with the same traffic proximity and low-income share, expected crash counts are about 30% higher in grade B, 50% higher in grade C, and 50% higher in grade D. The effect rises from A to B to C and then levels off, so the clearest divide is between the neighborhoods HOLC rated as desirable (A and B) and those it marked as declining or hazardous (C and D).
 
-The AIC comparison tells the same story. The model that includes grade has an AIC about 111 points lower than the model without it (22,022.50 vs. 22,133.81), strong evidence that historic grade adds real explanatory power even after penalizing the added complexity.
+The AIC comparison supports the same conclusion. The model that includes grade has an AIC about 111 points lower than the model without it (22,022.50 vs. 22,133.81). AIC penalizes a model for each predictor it adds, so a gap this large means that grade improves the model by far more than the cost of the extra complexity. In other words, knowing a neighborhood's HOLC grade helps explain crash counts beyond what traffic proximity and income already explain.
 
 These results come with an important caveat. The model is overdispersed: the residual deviance is about 4.5 times its degrees of freedom, and the residuals range far beyond what a Poisson model expects. Crash counts may also be spatially autocorrelated, since neighboring block groups share streets. Both problems make the standard errors too small, so the p-values and the AIC gap likely overstate how certain these results are. Still, the direction of the effect is consistent across the exploratory plots, the coefficients, and the model comparison, and the gaps are large enough that the main conclusion is likely to hold under a model that accounts for the extra variation.
-
-## What this means
 
 ## What this means
 
@@ -523,10 +526,13 @@ This matters for Los Angeles, which set out to end traffic deaths by 2025 throug
 
 ## Where I'd go next
 
+## Where I'd go next
+
 - **Infrastructure across HOLC grades.** Freeways and on-ramps, protected versus painted bike lanes, sidewalk gaps, marked crosswalks, street lighting, and speed limits are the likely *mechanisms* connecting redlining to crash risk. Mapping them by grade would help move from "redlined areas have more crashes" to "here's why, and here's what to fix."
-
 - **Access to different ways of getting around.** Comparing household vehicle ownership with access to bikes, e-bikes, scooters, and bike- and scooter-share across grades would show who is walking and biking because they *have to*.
-
+- **Weather and climate.** Crash risk also depends on conditions that change over time, such as rain, extreme heat, wildfire smoke, and seasonal daylight. Rain reduces visibility and traction, while extreme heat and poor air quality can impact how and when people walk and bike. SWITRS crash reports record weather and road surface conditions, so a future analysis could test whether crashes increase during these events, and whether those increases are larger in formerly redlined neighborhoods, where less shade and fewer street trees may leave people walking and biking more exposed. As climate change makes extreme heat and other weather events more frequent in Los Angeles, understanding these connections will be important for planning streets that stay safe for everyone.
+- **Tree canopy and green space.** Tree cover and parks are unevenly distributed across Los Angeles, and they may shape street safety in several ways. Street trees can narrow how wide a road feels to drivers, which may encourage slower speeds, and they provide shade that makes walking and biking more comfortable in hot weather. Parks and green spaces also influence where people walk and bike, and how often. A future analysis could combine urban tree canopy data, such as American Forests' Tree Equity Score, with park locations to test whether tree cover and access to green space differ across HOLC grades, and whether block groups with more canopy have fewer crashes after accounting for traffic and income. This would help show whether greening streets in formerly redlined neighborhoods could improve both climate resilience and traffic safety.
+- **Disability and accessibility.** People with disabilities, including wheelchair users, people who are blind or have low vision, and people who walk more slowly, rely on sidewalks, curb ramps, and crosswalks that are often missing or in poor repair. Crash reports don't record whether the person hit had a disability, so this analysis can't show whether disabled residents face higher risk. A future analysis could combine American Community Survey data on disability with information on sidewalk condition, curb ramps, and accessible crossing signals across HOLC grades. That would show whether the legacy of disinvestment in formerly redlined neighborhoods makes streets especially dangerous for people who have the fewest alternatives to walking and rolling.
 - **Exposure.** Counting the people actually walking and biking would let me model crash *risk* per trip, not just crash totals.
 
 # Limitations
@@ -534,7 +540,7 @@ This matters for Los Angeles, which set out to end traffic deaths by 2025 throug
 **The model**
 
 - **Overdispersion.** A Poisson model assumes the variance of crash counts equals their mean. My model's residual deviance is about 4.5 times its degrees of freedom, and the residuals range far beyond what a Poisson model expects (@fig-residuals). Crash counts are much more variable than the model allows, likely because crashes cluster along a few dangerous corridors. As a result, the standard errors are too small and the p-values look more certain than they should. A negative binomial model would relax this assumption.
-- **Autocorrelation.** The model's residuals are autocorrelated (@fig-acf): nearly every lag is above the 95% bounds, with the strongest correlation at lag 1 (about 0.23). Block groups near each other tend to have similar errors, likely because they share the same busy streets and neighborhood conditions, which the model doesn't include. Because the model treats these block groups as independent when they aren't, the standard errors are too small, and the p-values and confidence intervals are smaller than they should be. A spatial model that accounts for neighboring block groups would help address this.
+- **Temporal autocorrelation.** The model's residuals are autocorrelated (@fig-acf): nearly every lag is above the 95% bounds, with the strongest correlation at lag 1 (about 0.23). Crashes are related over time (busy periods tend to follow busy periods, and travel changed sharply during the pandemic), but my model sums crashes over 2020–2025 and doesn't include time, so those patterns end up in the errors. Because the model treats observations as independent when they aren't, the standard errors are too small, and the p-values and confidence intervals are smaller than they should be. A model that keeps crashes by year or month and accounts for time, such as a time-series or panel model, would help address this.
 - **Together, these two problems mean my results are less certain than they look.** The direction and rough size of the grade effects are still informative, but the very small p-values overstate how precise they are.
 - **Counts, not rates.** Block groups differ in how many people live in them and pass through them. Without an exposure term, a block group could have more crashes simply because more people are there.
 - **Confounder or mediator?** If redlining *caused* today's traffic patterns and income levels, controlling for them removes part of the effect I'm trying to measure, so my estimates of the grade effects are likely conservative.
@@ -547,7 +553,8 @@ This matters for Los Angeles, which set out to end traffic deaths by 2025 throug
 - **Missing locations.** Crashes without usable coordinates were dropped. If location data quality varies across neighborhoods, that introduces bias.
 - **Old maps, new boundaries.** HOLC polygons from the 1930s don't line up with today's block groups. Assigning each block group a single grade can misclassify block groups that straddle a boundary, and the HOLC maps only cover part of today's LA County.
 - **Residents aren't the only people on the street.** EJScreen describes who *lives* in a block group, but the person hit in a crosswalk might live across town. The block group with the most crashes (78) has a relatively low share of low-income residents, which may reflect a busy area where many of the people walking and biking live elsewhere.
-- **An unusual time period.** 2020–2025 includes the COVID-19 pandemic, which changed how much, when, and how people traveled.
+- **Where a crash happens isn't where the person lives.** Each crash is counted in the block group where it occurred, but the person who was hit may live somewhere else entirely, in a different block group or a different HOLC grade. Crash reports don't record where pedestrians and bicyclists live, so this analysis measures how dangerous a *place* is, not who is being hurt. A crash on a busy commercial corridor in a grade D neighborhood may involve a commuter or shopper from a grade A neighborhood, and the reverse is also true. The same caution applies to the predictors: EJScreen describes the people who *live* in a block group, not everyone walking or biking through it. The block group with the most crashes (78) has a relatively low share of low-income residents, which may reflect a busy area where many of the people on the street live elsewhere.
+- **An unusual time period.** 2020–2025 includes the COVID-19 pandemic, which changed how much, when, and how people traveled. Because crashes are summed across all six years, the model can't separate pandemic-era patterns from longer-term ones.
 - **The risk of a deficit story.** Data like these can make formerly redlined neighborhoods look defined by harm. They are also places with deep community knowledge about which intersections are dangerous. Community-reported near misses and street audits would add what police reports leave out.
 
 ## References
